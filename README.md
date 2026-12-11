@@ -5,8 +5,9 @@ A standalone Atari 7800 console on the Terasic Cyclone V GX Starter Kit
 slot, real DB9 joysticks and console switches, HDMI video and audio, and in
 the end real 2600/7800 cartridges through a level-shifted slot.
 
-Status: milestone 1 (video and sound bring-up) built and simulated, waiting
-for its hardware test ([docs/M1_TEST.md](docs/M1_TEST.md)).
+Status: milestone 1 (video and sound bring-up) works on the board: 720p
+picture and line-out sound ([docs/M1_TEST.md](docs/M1_TEST.md)). HDMI audio
+waits for three wires to the ADV7513's test points.
 
 ```bash
 (cd sim/m1 && make)        # benches (Verilator)

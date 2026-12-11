@@ -56,3 +56,27 @@ of both chips (expected writes taken from the datasheets, clock stretching,
 an absent ADV7513, the ADV7513 losing its set-up); the I2S stream decoded
 as a receiver does. Each bench was shown to fail when the RTL is broken on
 purpose. Quartus: all paths constrained, no negative slack.
+
+## Results
+
+**2026-12-11, build d349645**, loaded over JTAG from peel. HDMI into a USB
+capture device on the Mac (it scales to 1920x1080 at 30 fps, so it shows
+the picture but cannot confirm 720p60); line out into a Sound Blaster GC7
+line in.
+
+| Check | Result |
+|---|---|
+| Picture | correct: bars in order, ramp, checkerboard, white border on all four edges, square moving |
+| LEDs | LEDG0 blinking, LEDG1-7 lit, LEDR8 on (HPD), LEDR9 off (no I2C error) |
+| ADV7513 revision (LEDR7-0) | 0x13 |
+| Line out | 1000.00 Hz (at the GC7's clock), period jitter 0.01 sample, peak -8.7 dBFS, both channels equal; 2nd harmonic -57 dB, 3rd -67 dB |
+| SW0 up | left unchanged (-11.8 dB RMS), right -63 dB RMS |
+| HDMI audio | silent, as expected before the I2S wires |
+
+The GC7 recording jumps by whole multiples of 8 samples (8 to 32) about 13
+times a second. The tone generator only ever steps one table entry per
+sample, so these are most likely the recording path (two unrelated clocks,
+USB buffering); not proven.
+
+Still to do for milestone 1: the three HDMI audio wires (D7), then the tone
+through HDMI and SW0 there.
