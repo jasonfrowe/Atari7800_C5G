@@ -78,5 +78,5 @@ times a second. The tone generator only ever steps one table entry per
 sample, so these are most likely the recording path (two unrelated clocks,
 USB buffering); not proven.
 
-Still to do for milestone 1: the three HDMI audio wires (D7), then the tone
+Still to do for milestone 1: the three HDMI audio wires ([HDMI_AUDIO_MOD.md](HDMI_AUDIO_MOD.md)), then the tone
 through HDMI and SW0 there.
