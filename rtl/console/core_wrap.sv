@@ -1,13 +1,13 @@
 // The MiSTer Atari 7800 core (rtl/core, branch c5g) with the settings this
-// console uses, for the Verilator bench. Built with NO_ARM_MAPPER and
-// EXTERNAL_CARTRAM. The ROM and the cart RAM are the bench's (C++), each
+// console uses. Built with NO_ARM_MAPPER and EXTERNAL_CARTRAM: the ROM and
+// the cart RAM are outside (vcart_sram on the board, C++ in sim/core), each
 // answering one clk_sys after the address, as the core's block RAMs do.
 //
 // Settings as the MiSTer wrapper (Atari7800.sv) sets them by default, with
 // the BIOS bypassed: NTSC, "warm" palette, border hidden (320 pixels a line), no overscan, no
 // High Score Cart, no blend, joysticks on both ports.
 `timescale 1ns / 1ps
-module core_sim (
+module core_wrap (
 	input  logic        clk_sys,    // 14.318 MHz
 	input  logic        clk_vid,    // 57.27 MHz, 4 x clk_sys, rising edges aligned
 	input  logic        reset,

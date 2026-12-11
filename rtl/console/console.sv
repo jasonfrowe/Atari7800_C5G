@@ -1,7 +1,9 @@
-// core_sim with the virtual cartridge's SRAM controller and the boot loader
-// (as on the board), the SRAM itself modelled in C++ on these pins.
+// The console behind the cartridge slot: the core (core_wrap), the virtual
+// cartridge's SRAM controller (vcart_sram) and milestone 2's boot loader.
+// The SRAM is outside: the board's chip (c5g_top), or the C++ model of
+// sim/core.
 `timescale 1ns / 1ps
-module console_sim #(
+module console #(
 	parameter ROM_HEX   = "out/rom.hex",
 	parameter ROM_BYTES = 32768
 ) (
@@ -48,7 +50,7 @@ module console_sim #(
 		.SRAM_A, .SRAM_D_in, .SRAM_D_out, .SRAM_D_oe,
 		.SRAM_CE_n, .SRAM_OE_n, .SRAM_WE_n, .SRAM_LB_n, .SRAM_UB_n);
 
-	core_sim core (
+	core_wrap core (
 		.clk_sys, .clk_vid, .reset(reset | ~loaded),
 		.cart_flags, .cart_mapper, .cart_save, .cart_xm, .cart_size, .math_en, .tia_mode,
 		.cart_addr, .cart_read, .cart_data,

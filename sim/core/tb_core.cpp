@@ -1,5 +1,5 @@
-// The core (core_sim) running a cartridge image from a .a78 file.
-// Built with -DCONSOLE: console_sim instead, i.e. the core behind the
+// The core (rtl/console/core_wrap.sv) running a cartridge image from a .a78 file.
+// Built with -DCONSOLE: rtl/console/console.sv instead, i.e. the core behind the
 // virtual cartridge's SRAM controller and the boot loader, with the SRAM
 // modelled here at its pins (data valid one clk_vid after the address
 // settles, garbage before; writes checked for stable address and data).
@@ -19,11 +19,11 @@
 // bytes 49-52 ROM size, 53-54 flags, 58 save device, 59-61 "ACM", 63 XM,
 // 64 mapper (v4 headers only).
 #ifdef CONSOLE
-#include "Vconsole_sim.h"
-typedef Vconsole_sim Top;
+#include "Vconsole.h"
+typedef Vconsole Top;
 #else
-#include "Vcore_sim.h"
-typedef Vcore_sim Top;
+#include "Vcore_wrap.h"
+typedef Vcore_wrap Top;
 #endif
 #include "verilated.h"
 #include <cstdio>
