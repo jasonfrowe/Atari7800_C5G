@@ -1,0 +1,4 @@
+[submodule "rtl/core"]
+	path = rtl/core
+	url = https://github.com/jasonfrowe/Atari7800_MiSTer_AstroCart.git
+	branch = c5g
