@@ -66,3 +66,14 @@ question 7).
 **D12. No 2600 ARM mappers (DPC+, CDF) from SD.** With the ARM7TDMI the
 design does not fit the C5 (PLAN.md section 5). Real ARM cartridges are
 unaffected (cartridge mode).
+
+**D13. Milestone 1 details.** Video PLL from CLOCK_50_B5B and audio PLL from
+CLOCK_50_B6A (Quartus cannot reach both PLLs from one clock pin). The pixel
+clock goes to the ADV7513 inverted through a DDR output, so data changes
+half a pixel before the sampling edge; the timing constraints model it
+(generated clock on HDMI_TX_CLK, ADV7513 setup 1.8 ns / hold 1.3 ns). One
+I2S stream (MCLK 12.288 MHz, SCLK 64 fs, 16-bit words) feeds both the codec
+(slave) and the ADV7513 (internal MCLK). The ADV7513's HPD is forced high
+(0xD6 = 0xC0) and its power state is checked every 100 ms; the register
+list is in `rtl/i2c/av_init.v` with the programming-guide reference for
+each value.

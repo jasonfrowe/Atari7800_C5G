@@ -5,8 +5,13 @@ A standalone Atari 7800 console on the Terasic Cyclone V GX Starter Kit
 slot, real DB9 joysticks and console switches, HDMI video and audio, and in
 the end real 2600/7800 cartridges through a level-shifted slot.
 
-Status: plan approved (see docs/DECISIONS.md); milestone 1 (video and
-sound bring-up) next.
+Status: milestone 1 (video and sound bring-up) built and simulated, waiting
+for its hardware test ([docs/M1_TEST.md](docs/M1_TEST.md)).
+
+```bash
+(cd sim/m1 && make)        # benches (Verilator)
+quartus/build.sh           # bitstream, on peel (Quartus Prime Lite 17.0)
+```
 
 * [docs/PLAN.md](docs/PLAN.md): conflicts found in the brief, pin budget,
   resource and timing estimates, test strategy, milestones 1-5, risks, open
