@@ -33,3 +33,9 @@ obj_dir/
 *.rom
 
 .DS_Store
+
+# Verilator build folders
+sim/**/obj_*/
+
+# Quartus log
+quartus/build.log
