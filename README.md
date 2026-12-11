@@ -5,7 +5,8 @@ A standalone Atari 7800 console on the Terasic Cyclone V GX Starter Kit
 slot, real DB9 joysticks and console switches, HDMI video and audio, and in
 the end real 2600/7800 cartridges through a level-shifted slot.
 
-Status: planning. No HDL yet.
+Status: plan approved (see docs/DECISIONS.md); milestone 1 (video and
+sound bring-up) next.
 
 * [docs/PLAN.md](docs/PLAN.md): conflicts found in the brief, pin budget,
   resource and timing estimates, test strategy, milestones 1-5, risks, open
@@ -17,3 +18,14 @@ Status: planning. No HDL yet.
   working signal list and the board comparison
 
 Build host: `peel`, Quartus Prime Lite 17.0.0.
+
+## Licence
+
+Free software under the GNU General Public License, version 3 or (at your
+option) any later version; see [LICENSE](LICENSE). It comes with no
+warranty. That covers what is written for this project. Pieces taken from
+elsewhere keep their own terms and will be listed here as they arrive (the
+MiSTer Atari 7800 core is MIT with GPL parts; AstroCart V4 is GPL-3.0).
+
+The Terasic manual and schematic, chip datasheets, the 7800 BIOS and game
+ROMs are not in this repository.
