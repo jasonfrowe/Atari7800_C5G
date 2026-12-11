@@ -7,6 +7,7 @@ Q=${QUARTUS_BIN:-$HOME/intelFPGA_lite/17.0/quartus/bin}
 # The ROM the boot loader copies into the SRAM (milestone 2): ROM=x.a78 ./build.sh
 ROM=${ROM:-../roms/mathtest.a78}
 python3 ../tools/a78tohex.py "$ROM" rom.hex rom_cfg.vh || exit 1
+rm -f output_files/c5g.*.summary output_files/c5g.sta.rpt output_files/c5g.sof
 "$Q/quartus_sh" --flow compile c5g > build.log 2>&1
 status=$?
 grep -E "^Error|Critical Warning" build.log | head -20

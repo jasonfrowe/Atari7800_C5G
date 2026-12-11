@@ -43,8 +43,12 @@ module framebuffer #(
     localparam W = 320, H = 240;
 
     (* ramstyle = "M10K" *) reg [7:0] fb [0:W*H-1];
+`ifdef VERILATOR
+    // Block RAM comes up as zeros on the FPGA (index 0 is black); the
+    // simulation needs it said.
     integer i;
-    initial for (i = 0; i < W*H; i = i + 1) fb[i] = 8'd0;   // index 0 is black
+    initial for (i = 0; i < W*H; i = i + 1) fb[i] = 8'd0;
+`endif
 
     // ---- write ----
     reg [8:0]  wx;                  // pixel in the line
