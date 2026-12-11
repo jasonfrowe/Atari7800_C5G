@@ -41,3 +41,10 @@ sim/**/obj_*/
 quartus/build.log
 sim/core/out/
 sim/m2/obj_*/
+sim/m2/obj_*/
+
+# Free test ROMs (roms/README.md)
+!roms/*.a78
+# Made by quartus/build.sh
+quartus/rom.hex
+quartus/rom_cfg.vh

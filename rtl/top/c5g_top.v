@@ -1,31 +1,41 @@
 // ============================================================================
-// c5g_top -- milestone 1: video and sound bring-up on the Terasic C5G.
+// c5g_top -- the Atari 7800 on the Terasic C5G (milestone 2).
 //
-//   HDMI : 1280x720p60 test pattern through the ADV7513 (74.25 MHz).
-//   Audio: a 1 kHz tone, 48 kHz I2S, to the SSM2603 (line out) and to the
-//          ADV7513 over three wires from LEDG5-7 (DECISIONS.md D7).
-//          SW0 up mutes the right channel (a left/right check).
+//   Core : the MiSTer core (rtl/core) behind the virtual cartridge: ROM and
+//          cart RAM in the SRAM (rtl/console). At power-up the boot loader
+//          copies the ROM built into the bitstream (quartus/rom.hex, made
+//          from an .a78 by tools/a78tohex.py) into the SRAM, then the core
+//          starts with the BIOS bypassed.
+//   HDMI : the core's picture through a 320x240 frame buffer at 1280x720p60.
+//   Audio: the core's sound at 48 kHz, I2S to the codec (line out) and to
+//          the ADV7513 (three wires from LEDG5-7, DECISIONS.md D7).
 //   I2C  : av_init sets up both chips, then watches the ADV7513.
 //
-// LEDs (lit = on)
-//   LEDR7-0  ADV7513 chip revision (register 0x00), once read
-//   LEDR8    ADV7513 sees HPD (a sink is connected)
-//   LEDR9    an I2C byte was not acknowledged (sticky)
-//   LEDG0    heartbeat (50 MHz clock running)
-//   LEDG1    video PLL locked      LEDG2  audio PLL locked
-//   LEDG3    ADV7513 set up        LEDG4  codec set up
-//   LEDG5-7  I2S SCLK, LRCLK, data (also wired to the ADV7513; they glow)
+// Controls (board, for now)
+//   KEY0 Reset   KEY1 Select   KEY2 Pause   KEY3 fire (button 1)
+//   SW0 right  SW1 left  SW2 down  SW3 up  SW4 button 2 (joystick 1)
+//   SW8 right difficulty, SW9 left difficulty (up = A / pro)
+//   SW7 up: milestone 1's test pattern and 1 kHz tone instead of the core
 //
-// Reset: CPU_RESET_n (KEY4) or KEY0. HEX0/HEX1 are driven off; HEX2/HEX3
-// are GPIO header pins and are left alone (S1/S2 off).
+// LEDs (lit = on)
+//   LEDR0 ROM loaded, core running   LEDR1 core PLL locked
+//   LEDR2 the core is in 2600 mode   LEDR8 HPD   LEDR9 I2C error (sticky)
+//   LEDG0 heartbeat  LEDG1 video PLL  LEDG2 audio PLL  LEDG3 ADV7513 set up
+//   LEDG4 codec set up   LEDG5-7 I2S lines
+//
+// Reset: CPU_RESET_n (KEY4) restarts everything, the ROM copy included.
+// HEX0/HEX1 are driven off; HEX2/HEX3 are GPIO pins, left alone.
 // ============================================================================
 
 `timescale 1ns / 1ps
 `default_nettype none
 
+`include "rom_cfg.vh"
+
 module c5g_top (
     input  wire        CLOCK_50_B5B,   // system, video PLL
-    input  wire        CLOCK_50_B6A,   // audio PLL (one clock pin cannot reach both PLLs)
+    input  wire        CLOCK_50_B6A,   // audio PLL
+    input  wire        CLOCK_50_B7A,   // core PLL (one clock pin per PLL)
     input  wire        CPU_RESET_n,
     input  wire [3:0]  KEY,
     input  wire [9:0]  SW,
@@ -49,56 +59,112 @@ module c5g_top (
     output wire        AUD_DACLRCK,
     output wire        AUD_DACDAT,
     output wire        AUD_ADCLRCK,
-    input  wire        AUD_ADCDAT
+    input  wire        AUD_ADCDAT,
+
+    output wire [17:0] SRAM_A,
+    inout  wire [15:0] SRAM_D,
+    output wire        SRAM_CE_n,
+    output wire        SRAM_OE_n,
+    output wire        SRAM_WE_n,
+    output wire        SRAM_LB_n,
+    output wire        SRAM_UB_n
 );
     wire clk50 = CLOCK_50_B5B;
 
     // ---- reset (50 MHz domain) ----------------------------------------------
     reg [2:0] rst_sync = 3'b111;
-    always @(posedge clk50) rst_sync <= {rst_sync[1:0], ~(CPU_RESET_n & KEY[0])};
+    always @(posedge clk50) rst_sync <= {rst_sync[1:0], ~CPU_RESET_n};
     wire rst50 = rst_sync[2];
 
     // ---- PLLs ---------------------------------------------------------------
-    wire clk_video, clk_audio, locked_v, locked_a;
+    wire clk_video, clk_audio, clk_sys, clk_vid;
+    wire locked_v, locked_a, locked_c;
 
     pll_one #(.OUT_FREQ("74.250000 MHz")) u_pll_video (
         .refclk(clk50), .rst(~CPU_RESET_n), .outclk(clk_video), .locked(locked_v));
-
     pll_one #(.OUT_FREQ("12.288000 MHz")) u_pll_audio (
         .refclk(CLOCK_50_B6A), .rst(~CPU_RESET_n), .outclk(clk_audio), .locked(locked_a));
+    pll_core u_pll_core (
+        .refclk(CLOCK_50_B7A), .rst(~CPU_RESET_n), .clk_sys(clk_sys), .clk_vid(clk_vid), .locked(locked_c));
 
-    reg [2:0] rst_v_sync = 3'b111, rst_a_sync = 3'b111;
+    reg [2:0] rst_v_sync = 3'b111, rst_a_sync = 3'b111, rst_c_sync = 3'b111;
     always @(posedge clk_video) rst_v_sync <= {rst_v_sync[1:0], ~locked_v | rst50};
     always @(posedge clk_audio) rst_a_sync <= {rst_a_sync[1:0], ~locked_a | rst50};
+    always @(posedge clk_vid)   rst_c_sync <= {rst_c_sync[1:0], ~locked_c | rst50};
     wire rst_v = rst_v_sync[2];
     wire rst_a = rst_a_sync[2];
+    wire rst_c = rst_c_sync[2];     // clk_vid domain; the core samples it on clk_sys (same PLL)
+
+    // ---- controls (clk_sys) -------------------------------------------------
+    reg [9:0] sw_s1, sw_s;
+    reg [3:0] key_s1, key_s;
+    always @(posedge clk_sys) begin
+        sw_s1 <= SW;   sw_s <= sw_s1;
+        key_s1 <= KEY; key_s <= key_s1;
+    end
+    wire [5:0] joya = {sw_s[4], ~key_s[3], sw_s[3], sw_s[2], sw_s[1], sw_s[0]};   // B2 B1 U D L R
+
+    // ---- the console --------------------------------------------------------
+    wire [7:0]  pix_index;
+    /* verilator lint_off UNUSEDSIGNAL */
+    wire [7:0]  red, green, blue;
+    wire        hsync, vsync;
+    /* verilator lint_on UNUSEDSIGNAL */
+    wire        hblank, vblank, ce_pix, tia_en, loaded;
+    wire [15:0] audio_l, audio_r;
+    wire [15:0] sram_d_out;
+    wire        sram_d_oe;
+
+    console #(.ROM_HEX("rom.hex"), .ROM_BYTES(`ROM_BYTES)) u_console (
+        .clk_sys(clk_sys), .clk_vid(clk_vid), .reset(rst_c),
+        .rom_size(`ROM_SIZE),
+        .cart_flags(`CART_FLAGS), .cart_mapper(`CART_MAPPER), .cart_save(`CART_SAVE),
+        .cart_xm(`CART_XM), .cart_size({13'd0, `ROM_SIZE}), .math_en(`CART_MATH), .tia_mode(1'b0),
+        .joya(joya), .joyb(6'd0),
+        .sw_reset(~key_s[0]), .sw_select(~key_s[1]), .sw_pause(~key_s[2]),
+        .sw_ldiff(sw_s[9]), .sw_rdiff(sw_s[8]),
+        .red(red), .green(green), .blue(blue), .pix_index(pix_index),
+        .hsync(hsync), .vsync(vsync), .hblank(hblank), .vblank(vblank), .ce_pix(ce_pix), .tia_en(tia_en),
+        .audio_l(audio_l), .audio_r(audio_r),
+        .loaded(loaded),
+        .SRAM_A(SRAM_A), .SRAM_D_in(SRAM_D), .SRAM_D_out(sram_d_out), .SRAM_D_oe(sram_d_oe),
+        .SRAM_CE_n(SRAM_CE_n), .SRAM_OE_n(SRAM_OE_n), .SRAM_WE_n(SRAM_WE_n),
+        .SRAM_LB_n(SRAM_LB_n), .SRAM_UB_n(SRAM_UB_n));
+
+    assign SRAM_D = sram_d_oe ? sram_d_out : 16'hzzzz;
 
     // ---- video --------------------------------------------------------------
-    wire        de, hs, vs, fs;
-    wire [11:0] x, y;
-    wire [23:0] rgb;
+    wire [23:0] fb_rgb;
+    wire        fb_de, fb_hs, fb_vs;
+    framebuffer u_fb (
+        .clk_sys(clk_sys), .ce_pix(ce_pix), .hblank(hblank), .vblank(vblank), .pix_index(pix_index),
+        .clk_video(clk_video), .rst_video(rst_v),
+        .rgb(fb_rgb), .de(fb_de), .hs(fb_hs), .vs(fb_vs));
 
-    hdmi_timing u_timing (
+    // milestone 1's pattern, for SW7
+    wire        tp_de, tp_hs, tp_vs, tp_fs;
+    wire [11:0] tp_x, tp_y;
+    wire [23:0] tp_rgb;
+    hdmi_timing u_tp_timing (
         .clk(clk_video), .rst(rst_v),
-        .de(de), .hs(hs), .vs(vs), .x(x), .y(y), .frame_start(fs));
-
+        .de(tp_de), .hs(tp_hs), .vs(tp_vs), .x(tp_x), .y(tp_y), .frame_start(tp_fs));
     test_pattern u_pattern (
         .clk(clk_video), .rst(rst_v),
-        .de(de), .frame_start(fs), .x(x), .y(y), .rgb(rgb));
+        .de(tp_de), .frame_start(tp_fs), .x(tp_x), .y(tp_y), .rgb(tp_rgb));
+    reg tp_de_d, tp_hs_d, tp_vs_d;
 
-    reg de_d, hs_d, vs_d;           // match the pattern's one clock
+    reg [1:0] pat_s;
     always @(posedge clk_video) begin
-        de_d <= de;  hs_d <= hs;  vs_d <= vs;
-        HDMI_TX_D  <= rgb;          // output registers (FAST_OUTPUT_REGISTER in the .qsf)
-        HDMI_TX_DE <= de_d;
-        HDMI_TX_HS <= hs_d;
-        HDMI_TX_VS <= vs_d;
+        pat_s <= {pat_s[0], SW[7]};
+        tp_de_d <= tp_de;  tp_hs_d <= tp_hs;  tp_vs_d <= tp_vs;
+        if (pat_s[1]) begin
+            HDMI_TX_D <= tp_rgb;  HDMI_TX_DE <= tp_de_d;  HDMI_TX_HS <= tp_hs_d;  HDMI_TX_VS <= tp_vs_d;
+        end else begin
+            HDMI_TX_D <= fb_rgb;  HDMI_TX_DE <= fb_de;    HDMI_TX_HS <= fb_hs;    HDMI_TX_VS <= fb_vs;
+        end
     end
 
-    // The pixel clock goes out inverted (a DDR output: low in the first
-    // half, high in the second), so the ADV7513 samples in the middle of
-    // each data bit: 6.7 ns either side against its 1.8 ns setup and 1.3 ns
-    // hold (datasheet Table 1).
+    // pixel clock out, inverted (see M1 notes in DECISIONS.md D13)
     altddio_out #(
         .extend_oe_disable("OFF"), .intended_device_family("Cyclone V"),
         .invert_output("OFF"), .lpm_hint("UNUSED"), .lpm_type("altddio_out"),
@@ -109,15 +175,17 @@ module c5g_top (
 
     // ---- audio --------------------------------------------------------------
     wire        req, sclk, lrclk, sd;
-    wire [15:0] sample;
-    reg  [1:0]  mute_r;
-    always @(posedge clk_audio) mute_r <= {mute_r[0], SW[0]};
+    wire [15:0] tone_s, core_l, core_r;
+    reg  [1:0]  tone_sel;
+    always @(posedge clk_audio) tone_sel <= {tone_sel[0], SW[7]};
 
-    tone u_tone (.clk(clk_audio), .rst(rst_a), .step(req), .sample(sample));
-
+    tone u_tone (.clk(clk_audio), .rst(rst_a), .step(req), .sample(tone_s));
+    audio_bridge u_bridge (
+        .clk_sys(clk_sys), .core_l(audio_l), .core_r(audio_r),
+        .mclk(clk_audio), .rst_a(rst_a), .req(req), .left(core_l), .right(core_r));
     i2s_tx u_i2s (
         .mclk(clk_audio), .rst(rst_a),
-        .left(sample), .right(mute_r[1] ? 16'h0000 : sample),
+        .left(tone_sel[1] ? tone_s : core_l), .right(tone_sel[1] ? tone_s : core_r),
         .req(req), .sclk(sclk), .lrclk(lrclk), .sd(sd));
 
     altddio_out #(
@@ -130,23 +198,23 @@ module c5g_top (
 
     assign AUD_BCLK    = sclk;
     assign AUD_DACLRCK = lrclk;
-    assign AUD_ADCLRCK = lrclk;     // the codec is a slave both ways
+    assign AUD_ADCLRCK = lrclk;
     assign AUD_DACDAT  = sd;
 
     // ---- I2C: ADV7513 and SSM2603 --------------------------------------------
     wire scl_o, sda_o;
     wire adv_ok, codec_ok, hpd, i2c_err;
+    /* verilator lint_off UNUSEDSIGNAL */
     wire [7:0] adv_rev;
+    /* verilator lint_on UNUSEDSIGNAL */
 
     assign I2C_SCL = scl_o ? 1'bz : 1'b0;
     assign I2C_SDA = sda_o ? 1'bz : 1'b0;
-
     reg [1:0] scl_in, sda_in;
     always @(posedge clk50) begin
         scl_in <= {scl_in[0], I2C_SCL};
         sda_in <= {sda_in[0], I2C_SDA};
     end
-
     av_init u_av (
         .clk(clk50), .rst(rst50),
         .scl_o(scl_o), .sda_o(sda_o), .scl_i(scl_in[1]), .sda_i(sda_in[1]),
@@ -156,11 +224,10 @@ module c5g_top (
     reg [25:0] beat;
     always @(posedge clk50) beat <= beat + 1'd1;
 
-    assign LEDR = {i2c_err, hpd, adv_rev};
+    assign LEDR = {i2c_err, hpd, 5'd0, tia_en, locked_c, loaded};
     assign LEDG = {sd, lrclk, sclk, codec_ok, adv_ok, locked_a, locked_v, beat[25]};
-    assign HEX0 = 7'h7F;            // common anode: high = segment off
+    assign HEX0 = 7'h7F;
     assign HEX1 = 7'h7F;
 
-    // Unused inputs, named so the intent is clear
-    wire unused = &{1'b0, KEY[3:1], SW[9:1], HDMI_TX_INT, AUD_ADCDAT};
+    wire unused = &{1'b0, HDMI_TX_INT, AUD_ADCDAT, sw_s[7:5]};
 endmodule
