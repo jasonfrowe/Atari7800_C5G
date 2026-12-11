@@ -1,0 +1,128 @@
+// The MiSTer Atari 7800 core (rtl/core, branch c5g) with the settings this
+// console uses, for the Verilator bench. Built with NO_ARM_MAPPER and
+// EXTERNAL_CARTRAM. The ROM and the cart RAM are the bench's (C++), each
+// answering one clk_sys after the address, as the core's block RAMs do.
+//
+// Settings as the MiSTer wrapper (Atari7800.sv) sets them by default, with
+// the BIOS bypassed: NTSC, "warm" palette, border shown, no overscan, no
+// High Score Cart, no blend, joysticks on both ports.
+`timescale 1ns / 1ps
+module core_sim (
+	input  logic        clk_sys,    // 14.318 MHz
+	input  logic        clk_vid,    // 57.27 MHz, 4 x clk_sys, rising edges aligned
+	input  logic        reset,
+
+	// cartridge header fields (Atari7800.sv names)
+	input  logic [15:0] cart_flags,
+	input  logic  [7:0] cart_mapper,
+	input  logic  [7:0] cart_save,
+	input  logic  [7:0] cart_xm,
+	input  logic [31:0] cart_size,
+	input  logic        math_en,
+	input  logic        tia_mode,
+
+	// ROM
+	output logic [24:0] cart_addr,
+	output logic        cart_read,
+	input  logic  [7:0] cart_data,
+
+	// cart RAM
+	output logic [17:0] cartram_addr,
+	output logic        cartram_wr,
+	output logic        cartram_rd,
+	output logic  [7:0] cartram_wrdata,
+	input  logic  [7:0] cartram_data,
+
+	// controls (MiSTer joystick bits: 0 R, 1 L, 2 D, 3 U, 4 fire 1, 5 fire 2;
+	// active high) and console switches (active high)
+	input  logic  [5:0] joya,
+	input  logic  [5:0] joyb,
+	input  logic        sw_reset,
+	input  logic        sw_select,
+	input  logic        sw_pause,
+	input  logic        sw_ldiff,   // 1 = A (pro)
+	input  logic        sw_rdiff,
+
+	// video and audio
+	output logic  [7:0] red,
+	output logic  [7:0] green,
+	output logic  [7:0] blue,
+	output logic  [7:0] pix_index,
+	output logic        hsync,
+	output logic        vsync,
+	output logic        hblank,
+	output logic        vblank,
+	output logic        ce_pix,
+	output logic        tia_en,
+	output logic [15:0] audio_l,
+	output logic [15:0] audio_r
+);
+	logic [7:0] PAout, PBout, PBin, PAin;
+	logic [3:0] idump;
+	logic [1:0] ilatch;
+	/* verilator lint_off UNUSEDSIGNAL */
+	logic [3:0] iout, i_read;
+	logic       tia_f1, tia_pal, tia_hsync, comp_tog, comp_maria, VBlank_orig;
+	logic       cpu_ce, hsc_ram_cs, PAread, mapper_load_wait, mapper_init_busy;
+	logic       RW;
+	logic [15:0] AB;
+	logic [7:0] dout, cart_din;
+	logic signed [23:0] comp;
+	logic       fa2_nvram_request, fa2_nvram_write, fa2_nvram_dirty;
+	logic [7:0] fa2_nvram_addr, fa2_nvram_wdata;
+	logic       ddram_clk, ddram_rd, ddram_we;
+	logic [28:0] ddram_addr;
+	logic [7:0] ddram_burstcnt, ddram_be;
+	logic [63:0] ddram_din;
+	/* verilator lint_on UNUSEDSIGNAL */
+
+	// RIOT port B as the wrapper drives it (switches active low)
+	assign PBin[7] = ~sw_rdiff;
+	assign PBin[6] = ~sw_ldiff;
+	assign PBin[5] = PBout[5];
+	assign PBin[4] = PBout[4];
+	assign PBin[3] = ~sw_pause;
+	assign PBin[2] = PBout[2];
+	assign PBin[1] = ~sw_select;
+	assign PBin[0] = ~sw_reset;
+	assign PAin[7:4] = {~joya[0], ~joya[1], ~joya[2], ~joya[3]};
+	assign PAin[3:0] = {~joyb[0], ~joyb[1], ~joyb[2], ~joyb[3]};
+	// 7800 mode: both buttons on the paddle lines, either on the latch
+	assign idump  = tia_en ? {~joyb[5], 1'b0, ~joya[5], 1'b0} : {joyb[4], joyb[5], joya[4], joya[5]};
+	assign ilatch = tia_en ? {~joyb[4], ~joya[4]} : {~(joyb[4] || joyb[5]), ~(joya[4] || joya[5])};
+
+	Atari7800 main (
+		.clk_sys, .reset, .pause(1'b0),
+		.RED(red), .GREEN(green), .BLUE(blue), .HSync(hsync), .VSync(vsync),
+		.HBlank(hblank), .VBlank(vblank), .VBlank_orig, .ce_pix,
+		.PAL(1'b0), .pal_temp(2'd0),
+		.hsc_en(1'b0), .hsc_ram_cs, .hsc_ram_dout(8'h00),
+		.dout, .cpu_ce,
+		.AUDIO_R(audio_r), .AUDIO_L(audio_l),
+		.show_border(1'b1), .show_overscan(1'b0),
+		.bypass_bios(1'b1), .cart_present(1'b1), .tia_mode, .cpu_driver(1'b1),
+		.cart_xm, .math_en, .clk_vid,
+		.cart_read, .cart_out(cart_data), .bios_out(8'h00), .AB,
+		.cart_addr_out(cart_addr), .cart_flags, .cart_mapper, .cart_save, .cart_size,
+		.cart_din, .RW, .loading(1'b0),
+		.cartram_addr, .cartram_wr, .cartram_rd, .cartram_wrdata, .cartram_data,
+		.clk_arm(clk_vid), .arm_reset(reset),
+		.mapper_load_start(1'b0), .mapper_load_addr(25'd0), .mapper_load_valid(1'b0),
+		.mapper_load_data(8'h00), .mapper_load_end(1'b0), .mapper_load_wait, .mapper_init_busy,
+		.fa2_nvram_request, .fa2_nvram_write, .fa2_nvram_addr, .fa2_nvram_wdata,
+		.fa2_nvram_rdata(8'h00), .fa2_nvram_ready(1'b0), .fa2_nvram_dirty,
+		.ddram_clk, .ddram_addr, .ddram_burstcnt, .ddram_busy(1'b0), .ddram_dout(64'd0),
+		.ddram_dout_ready(1'b0), .ddram_rd, .ddram_din, .ddram_be, .ddram_we,
+		.idump, .i_out(iout), .ilatch, .tia_stab(1'b0), .tia_f1, .tia_pal, .tia_en,
+		.PAin, .PBin, .PAout, .PBout, .PAread,
+		.force_bs(6'd0), .mapper_revision(3'd0), .cdf_ldx(1'b0), .cdf_ldy(1'b0),
+		.cdf_fetch_offset_enable(1'b0), .cdf_fetch_offset(8'd0), .cdfj_entry(32'd0),
+		.cdfj_stack(32'd0), .arm_audio_size_addr(16'd0),
+		.sc(1'b0), .clearval(8'h00), .random(8'h00), .tape_in(2'b00), .fix_sc_cs(1'b0),
+		.tia_hsync, .comp, .comp_tog, .comp_maria,
+		.use_stereo(1'b0), .ps2_key(11'd0), .pokey_irq(1'b0),
+		.minnie_en(1'b0), .minnie_alt(1'b0), .decomb(1'b0), .mapper(6'd0),
+		.pal_load(1'b0), .pal_addr(10'd0), .pal_wr(1'b0), .pal_data(8'h00),
+		.blend(1'b0), .i_read, .pix_index
+	);
+endmodule
