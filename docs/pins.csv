@@ -1,0 +1,27 @@
+﻿Required FPGA pins,48,,,,,
+"All pins, including optional",56,,,,,
+,,,,,,
+Signal list,,,,,,
+Group,Signal,Direction (FPGA view),Pins,Need,Buffer / interface,Notes
+Cartridge,A0–A15,Out,16,Required,"74AHCT541 ×2, powered at 5V","Cart pins 8–12, 15–17, 19–26. AHCT takes 3.3V in and drives a true 5V out."
+Cartridge,D0–D7,Bidirectional,8,Required,74LVC8T245 (dual-supply),"Cart pins 3–7, 27–29. Direction from R/W, gated by Φ2. Avoid auto-direction TXS/TXB parts on a bus."
+Cartridge,R/W,Out,1,Required,74AHCT541,Cart pin 1 (7800 only). Needed for carts with RAM or POKEY.
+Cartridge,HALT,Out,1,Required,74AHCT541,Cart pin 2 (7800 only). Lets the cart tell MARIA DMA reads from CPU reads.
+Cartridge,CLK2 (Φ2),Out,1,Required,74AHCT541,Cart pin 32 (7800 only). Must run at real 1.79 MHz (1.19 MHz in 2600 mode).
+Cartridge,IRQ,In,1,Required,5V-tolerant buffer (e.g. 74LVC1G125) + pull-up,Cart pin 31 (7800 only). Open-collector from the cart.
+Cartridge,External audio,Analog in,0,Required,Onboard ADC on Mega/Console docks,"Cart pin 18 (7800 only). POKEY carts send their sound here. 0 pins if the dock ADC works at audio rates, verify."
+Cartridge,Data transceiver /OE,Out,1,Required,74LVC8T245 /OE,Keeps the data bus off while no access is happening or in SD-ROM mode.
+Cartridge,Address/control buffer /OE,Out,1,Optional,74AHCT541 /OE,Lets you isolate the slot completely in SD-ROM mode or during a cart swap.
+Joysticks ×2,Up/Down/Left/Right,In,8,Required,Pull-up to 3.3V + series resistor,DB9 pins 1–4 on each port. Switches pull to ground.
+Joysticks ×2,Pin 6 (trigger),Bidirectional,2,Required,Open-drain drive + read,2600 fire button. In 7800 mode the console drives it to enable the two-button scheme.
+Joysticks ×2,Pins 5 and 9 (pot lines),In (RC timing),4,Required,"Series resistor + clamp; run pot common (pin 7) at 3.3V",7800 left/right buttons and paddles. FPGA dumps and times the RC charge like the TIA.
+Console,"Reset, Select, Pause",In,3,Required,"Pull-ups, debounce in logic",Momentary buttons. Pause doubles as Color/B&W in 2600 mode.
+Console,Left / Right difficulty,In,2,Required,Pull-ups,"Slide switches, read as levels so they never drift out of sync."
+Console,Power,—,0,Required,Real switch on the supply,No FPGA pin.
+Console,Cart / SD mode switch,In,1,Optional,Pull-up,Or auto-detect a cart and drop this.
+Console,Menu / OSD button,In,1,Optional,Pull-up,For browsing ROMs on the SD card.
+Console,Power / status LED,Out,1,Optional,Resistor,
+Audio,SPI ADC for cart audio,Mixed,3,Optional,"e.g. MCP3201 (CS, SCK, MISO)",Only if the board has no usable onboard ADC (Nano 20K).
+Audio,Analog line out,Out,1,Optional,Sigma-delta / PWM + RC filter,"HDMI already carries audio; this is for a CRT or amp."
+Onboard,"HDMI, microSD, RAM",—,0,Required,On the dock,"No header pins on Nano 20K, Mega 60K dock or Console. Primer 25K needs PMODs for HDMI and SD."
+Audio,"HDMI audio (C5G only): I2S SCLK, LRCLK, SD0, MCLK",Out,0,Optional,Jumper wires from 7-segment pins to the ADV7513 audio test points,"C5G only: the ADV7513's audio inputs aren't connected to the FPGA. 4 pins, same as MiSTer's DE10-Nano HDMI audio, taken from 7-segment display lines, so 0 header pins. On the Tangs, audio is embedded in HDMI inside the FPGA."
