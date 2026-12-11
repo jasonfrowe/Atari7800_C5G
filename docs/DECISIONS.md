@@ -77,3 +77,28 @@ I2S stream (MCLK 12.288 MHz, SCLK 64 fs, 16-bit words) feeds both the codec
 (0xD6 = 0xC0) and its power state is checked every 100 ms; the register
 list is in `rtl/i2c/av_init.v` with the programming-guide reference for
 each value.
+
+## 2026-12-11 (milestone 2)
+
+**D14. The core as a submodule, with one change.** `rtl/core` is our fork
+(github.com/jasonfrowe/Atari7800_MiSTer_AstroCart) at branch `c5g`:
+`astromath` plus a palette-index output (`pix_index`, beside RED/GREEN/BLUE)
+so the frame buffer can store 8 bits a pixel. Built with the core's own
+switches `NO_ARM_MAPPER` (no ARM7TDMI; this also removes the BupChip, which
+runs on it) and `EXTERNAL_CARTRAM` (cart RAM in the SRAM).
+
+**D15. The virtual cartridge's memory.** One SRAM access per core clock
+(70 ns), timed on clk_vid: address out, data sampled 35 ns later, so the core
+sees block-RAM timing. Cart RAM accesses take the slot; otherwise the ROM is
+read. Layout: ROM up to 384 KB at 0, the core's 128 KB of cart RAM at
+0x60000. Shown equal to ideal memory frame for frame in `sim/core`
+(`make compare`). ROMs over 384 KB do not fit this layout yet.
+
+**D16. Video.** The core without its border (320-pixel lines) and without
+overscan (224 lines), into a 320x240 buffer of palette indices (75 M10K),
+read at 720p with each pixel 4x3 and the NWARM palette. No frame lock to
+the core: a moving object may tear once in a while.
+
+**D17. Audio.** The core's unsigned audio, low-passed at the core clock
+(first order, about 18 kHz), handed to the 48 kHz side through a
+request/acknowledge handshake, DC-blocked there.
