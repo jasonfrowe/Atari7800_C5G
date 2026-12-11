@@ -1,6 +1,6 @@
 # Plan: a standalone Atari 7800 on the Terasic C5G
 
-Status: **draft for review, no HDL written yet.** Board facts and pin
+Status: **approved 2026-12-11** with the choices in DECISIONS.md D6-D12. Board facts and pin
 tables are in [C5G_BOARD.md](C5G_BOARD.md); decisions go in
 [DECISIONS.md](DECISIONS.md). The working signal list is
 [pins.csv](pins.csv); the board comparison is [boards.csv](boards.csv).
@@ -52,16 +52,15 @@ FPGA; codec line-in/out, 8-channel SPI ADC, 10 slide switches, 4 buttons;
   (`LM_LICENSE_FILE` empty). The part is in its device database
   (`get_part_info 5CGXFC5C6F27C7`: Cyclone V, speed grade 7_H6). The 17.0.2
   update is not installed (the MiSTer project files mention 17.0.2).
-* **Soft CPU:** the Nios II EDS 17.0 is installed (`nios2eds`); Nios II/e is
-  free in Lite. Nios V is not part of 17.0. Section 7, M3 proposes a
-  small RISC-V instead.
+* **Soft CPU:** none needed (D11). For the record: the Nios II EDS 17.0 is
+  installed (`nios2eds`, Nios II/e free in Lite); Nios V is not part of
+  17.0.
 * **JTAG:** the board's USB-Blaster is visible on peel (`jtagconfig`: device
   ID 02B020DD, Cyclone V GX C5 family).
 * **Simulators:** Verilator 5.050 on the Mac; Icarus Verilog 13 on peel; no
   ModelSim/Questa installed (only needed for Intel IP models such as the
   LPDDR2 controller).
-* **GitHub:** peel has no GitHub credentials (SSH key refused, `gh` token
-  expired). Until that is fixed, pushes go through the Mac.
+* **GitHub:** peel pushes over HTTPS with `gh` (logged in 2026-12-11).
 
 ## 4. Pin budget
 
@@ -116,16 +115,17 @@ The C5 has 29,080 ALMs, 446 M10K, 150 DSP.
 
 **Estimate for this project:** the core without the ARM parts is about
 9,500 ALMs, plus detect2600 and filters about 10,500. New parts: HDMI video
-with a frame buffer 1,000-1,500; OSD 500; audio (two I2S senders, sample-rate
-conversion) 300-600; I2C setup 300; SD loader 1,000-2,000; SRAM/slot
-multiplexer and inputs 500. **Total about 14,000-17,000 ALMs (48-58%).**
+with a frame buffer 1,000-1,500; audio (two I2S senders, sample-rate
+conversion) 300-600; I2C setup 300; SD card, menu registers and loader
+(AstroCart style, D11) 600-1,000; SRAM/slot multiplexer and inputs 500.
+**Total about 13,000-14,500 ALMs (45-50%).**
 Keeping the ARM7TDMI adds 13,700: **about 28,000-31,000, which does not
 fit.**
 
 Memory: the 128 KB cart RAM moves to the SRAM, which frees 128 M10K. The core
 then needs about 225 M10K. Adding a 320x240 frame buffer at 8 bits per
-pixel (about 60), 32-64 KB for the loader CPU (26-52) and the OSD (4) gives
-**about 315-345 of 446 (70-77%)**, less if our frame buffer replaces
+pixel (about 60) and the menu's 32K ROM and 16K RAM (about 40) gives
+**about 325 of 446 (73%)**, less if our frame buffer replaces
 `video_mux`'s 78. Block RAM is the tighter resource; the LPDDR2 is the
 reserve. DSP: about 30 of 150.
 
@@ -204,21 +204,30 @@ test. Done-criteria are what the hardware test must show.
 * Tests: whole-console bench (frame hashes), slot bench.
 * Done: mathtest green, the demos run with sound, on HDMI.
 
-### M3. SD loader
+### M3. SD loader (the AstroCart menu as the boot cartridge, D11)
 
-* Recommendation: a small RISC-V soft CPU (picorv32, ISC licence) with C
-  firmware (FatFs, ChaN's licence) for FAT32, the `.a78` header, a file
-  menu on the OSD and BIOS loading. It simulates in Verilator together with
-  the SD model and is not tied to Intel's tools. Alternatives: Nios II/e
-  (free in Lite 17.0, needs Platform Designer and ModelSim), or a pure HDL
-  loader (smaller, but a menu in HDL is hard).
-* SD in SPI mode first (fast enough: 512 KB in well under a second);
-  4-bit mode only if needed.
-* Files: `rtl/cpu/`, `fw/` (loader, FatFs, header parser), `rtl/sd/spi_sd.v`,
-  `rtl/video/osd.sv`, `tools/a78info.py` (reference parser).
+* The virtual cartridge powers up as an AstroCart: the menu ROM in block
+  RAM, its 16K of RAM at `$4000`, the SD registers at `$0460-$046F`
+  (`sd_spi.v` from AstroCart V4), and a loader that writes the chosen file
+  into the SRAM. The 6502 runs the menu: FAT32, directories, the `.a78`
+  header. On launch the menu hands over the header fields (cart type,
+  mapper, size, POKEY, RAM, and so on) and the virtual cartridge switches to
+  the MiSTer core's `cart.sv`/`cart2600.sv` with them, so every mapper the
+  core supports works, not only AstroCart's.
+* Changes to the menu: the header-to-configuration step must produce the
+  MiSTer core's fields instead of AstroCart's slot configuration, and the
+  "NOT SUPPORTED" list shrinks to what the core lacks (2600 ARM, D12). BIOS
+  loading from the card is added (a file in a fixed place; never in the
+  repository).
+* Files: `rtl/sd/sd_spi.v` (from AstroCart), `rtl/slot/menu_cart.sv` (menu
+  ROM/RAM, registers, loader to SRAM), `menu/` (from AstroCart, adapted),
+  `tools/mkfat32.py`.
+* Tests: AstroCart's `sim/multicart` approach (6502 model running the real
+  menu ROM against the SD model and FAT32 images, every test cart loaded and
+  compared), then the whole console.
 * Done: pick a ROM from the menu, it loads and runs; every ROM in the test
-  set loads byte-exact in simulation and on the board (CRC over UART).
-  Headerless files are refused with a message.
+  set loads byte-exact in simulation and on the board. Headerless files are
+  refused with a message.
 
 ### M4. Real controls
 
@@ -252,7 +261,7 @@ test. Done-criteria are what the hardware test must show.
 
 1. **Fit:** the 2600 ARM support (DPC+/CDF games from SD) cannot stay; real
    ARM cartridges still work in cartridge mode.
-2. **Block RAM** at 70-77%: the frame buffer or loader RAM may have to move
+2. **Block RAM** at about 73%: the frame buffer or menu RAM may have to move
    to the SRAM/LPDDR2.
 3. **Pin count:** needs option A's shift registers or an HSMC adapter.
 4. **HDMI audio needs soldering** on unfitted pads beside the ADV7513 and on
@@ -276,23 +285,17 @@ test. Done-criteria are what the hardware test must show.
 
 ## 9. Open questions
 
-1. Pin plan: option A (shift registers + ADC), B (HSMC for joysticks) or C
-   (HSMC for the cart bus)? Do you have an HSMC adapter?
-2. HDMI audio: I2S on LEDG5-7 (3 wires) or SPDIF (1 wire)? OK to solder to
-   RN33 and the TP pads?
-3. Video: 720p with a frame buffer (recommended: 320x240 scales exactly 4x3)
-   or a genlocked 480p line doubler (no frame buffer, but non-standard
-   timing that some TVs reject)?
-4. Which core to start from: our `astromath` fork (POKEY write fix, linear
-   POKEY mix, math unit) or upstream MiSTer-devel?
-5. Drop the 2600 ARM mappers (DPC+/CDF from SD)? Keep the BupChip, YM2151
-   and Minnie add-ons?
+1. ~~Pin plan~~: option A (D6), to revisit at M4/M5.
+2. ~~HDMI audio~~: I2S on LEDG5-7 (D7).
+3. ~~Video~~: 720p with a frame buffer (D8).
+4. ~~Which core~~: our `astromath` fork (D9).
+5. ~~2600 ARM mappers~~: dropped (D12). Still open: keep the BupChip,
+   YM2151 and Minnie add-ons? (Default: keep while the block RAM allows.)
 6. Joysticks: pin 7 at 5 V or 3.3 V? How does the 7800 enable the
    two-button mode on pin 6 (needs the 7800 and Pro-Line schematics)?
    Paddles by ADC (option A) or TIA-style RC timing (needs 4 more pins)?
-7. Soft CPU for the loader: picorv32 (recommended), Nios II/e, or pure HDL?
+7. ~~Soft CPU for the loader~~: decided, the AstroCart menu (D11).
 8. Cart audio: codec line-in (recommended) or the LTC2308?
 9. NTSC only, or PAL too?
-10. Licence for this repository (the core is MIT with GPL parts such as
-    JT51; GPL-3.0 would match AstroCart), and public or private?
+10. ~~Licence~~: GPL-3.0-or-later, public (D10).
 11. The board revision printed on your C5G.

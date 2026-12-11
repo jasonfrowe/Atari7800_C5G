@@ -6,8 +6,8 @@ One entry per decision: date, what, why. Open questions are in
 ## 2026-12-11
 
 **D1. Repository on peel, tracked on GitHub.** `~/Software/FPGA/Atari7800_C5G`
-on peel, branch `main`. peel has no GitHub credentials yet, so pushes go
-through the Mac.
+on peel, branch `main`, pushed to github.com/jasonfrowe/Atari7800_C5G (at
+first through the Mac; peel pushes itself since 2026-12-11).
 
 **D2. Board documents are not committed.** The C5G manual and schematic are
 Terasic's copyright (the schematic forbids reproduction), and the datasheets
@@ -28,3 +28,41 @@ where they disagree with the board, PLAN.md section 2 says so rather than
 editing them.
 
 **D5. No HDL before the plan is approved.**
+
+**D6. Pins: option A (PLAN.md section 4).** The cart bus (29) on the 2x20
+header; two 74HC165s (3 pins) for the joystick directions, console switches
+and pin-6 reads; 2 pins for the pin-6 drive; the pot lines into the LTC2308.
+To be revisited when the real connections are built (M4, M5).
+
+**D7. HDMI audio: I2S on LEDG5-7.** LEDG5 (B6) to TP10 (SCLK), LEDG6 (H8)
+to TP11 (LRCLK), LEDG7 (H9) to TP6 (I2S0), ground to TP3; no MCLK (the
+ADV7513 makes its own). Uses no header pins.
+
+**D8. Video: 1280x720p60 from a frame buffer.** 320x240 scales exactly 4x
+across and 3x down (160-wide modes 8x).
+
+**D9. The core: our AstroCart fork of the MiSTer core.**
+github.com/jasonfrowe/Atari7800_MiSTer_AstroCart, branch `astromath`
+(8936e14 at the time of writing): the official core plus the POKEY write fix
+(writes during DMA halts), the linear POKEY mix and the math unit.
+
+**D10. Licence: GPL-3.0-or-later, public repository.** As the user's other
+projects. The MiSTer core is MIT with GPL parts (JT51 and others), which
+GPL-3.0 can include.
+
+**D11. SD loading the AstroCart way, not with a soft CPU.** The AstroCart
+V4 multicart (github.com/jasonfrowe/Atari_AstroCart_v4, GPL-3.0) already
+loads from SD through the cartridge slot: its menu is a 7800 program in the
+cart's ROM, the 6502 does FAT32 (`menu/fat.asm`: MBR/GPT, long names, any
+depth) and the `.a78` header, and the cart offers SD-block registers at
+`$0460-$046F` (`rtl/sd/sd_spi.v`) and a loader. On the C5G the virtual
+cartridge boots into that menu, and the chosen game then runs on the MiSTer
+core's own cart logic. This keeps rule 1 exactly (the loader is a cartridge
+on the slot bus), needs no soft CPU and no OSD, and reuses AstroCart's
+Verilator benches, SD-card model and FAT32 image builder
+(`tools/mkfat32.py`). Replaces the picorv32 proposal (PLAN.md open
+question 7).
+
+**D12. No 2600 ARM mappers (DPC+, CDF) from SD.** With the ARM7TDMI the
+design does not fit the C5 (PLAN.md section 5). Real ARM cartridges are
+unaffected (cartridge mode).
