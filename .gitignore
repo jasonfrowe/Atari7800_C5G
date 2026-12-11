@@ -40,3 +40,4 @@ sim/**/obj_*/
 # Quartus log
 quartus/build.log
 sim/core/out/
+sim/m2/obj_*/

@@ -4,7 +4,7 @@
 // answering one clk_sys after the address, as the core's block RAMs do.
 //
 // Settings as the MiSTer wrapper (Atari7800.sv) sets them by default, with
-// the BIOS bypassed: NTSC, "warm" palette, border shown, no overscan, no
+// the BIOS bypassed: NTSC, "warm" palette, border hidden (320 pixels a line), no overscan, no
 // High Score Cart, no blend, joysticks on both ports.
 `timescale 1ns / 1ps
 module core_sim (
@@ -99,7 +99,7 @@ module core_sim (
 		.hsc_en(1'b0), .hsc_ram_cs, .hsc_ram_dout(8'h00),
 		.dout, .cpu_ce,
 		.AUDIO_R(audio_r), .AUDIO_L(audio_l),
-		.show_border(1'b1), .show_overscan(1'b0),
+		.show_border(1'b0), .show_overscan(1'b0),
 		.bypass_bios(1'b1), .cart_present(1'b1), .tia_mode, .cpu_driver(1'b1),
 		.cart_xm, .math_en, .clk_vid,
 		.cart_read, .cart_out(cart_data), .bios_out(8'h00), .AB,
