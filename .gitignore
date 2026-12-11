@@ -1,0 +1,35 @@
+# Board vendor documents (Terasic and chip makers' copyright): local only
+docs/vendor/
+
+# Quartus outputs
+db/
+incremental_db/
+output_files/
+qdb/
+greybox_tmp/
+*.qws
+*.rpt
+*.summary
+*.smsg
+*.done
+*.jdi
+*.sld
+*.pin
+*.sof
+*.rbf
+*.pof
+c5_pin_model_dump.txt
+
+# Simulation
+obj_dir/
+*.vcd
+*.fst
+
+# ROMs and BIOS images are never committed
+*.a78
+*.A78
+*.a26
+*.bin
+*.rom
+
+.DS_Store
