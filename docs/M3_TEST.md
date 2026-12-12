@@ -6,7 +6,7 @@
   Disk Utility's "MS-DOS (FAT)" is FAT32 for cards up to 32 GB.
 * `.a78` files anywhere, in any folders. Names are shown as titles (up to
   32 characters); up to 255 entries per folder.
-* ROMs up to 384 KB.
+* ROMs up to 384 KB (512 KB from D23).
 
 ## Use
 
@@ -55,7 +55,7 @@ demos, prototypes...).
   SRAM behind the virtual cartridge, none were heard.
 * CPU RESET (the board's fifth button) returns to the menu.
 
-Not yet: High Score Cart, SaveKey, 2600 images (.a26), ROMs over 384 KB.
+Not yet: High Score Cart, SaveKey, 2600 images (.a26), ROMs over 384 KB (all since added: D20, D22, D23).
 
 ## 2600 games, launch and aspect (2026-12-11, build ccbb871, written to flash)
 

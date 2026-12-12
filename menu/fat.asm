@@ -4,10 +4,13 @@
 ; C5G console version (copied from github.com/jasonfrowe/Atari_AstroCart_v4,
 ; GPL-3.0). Assembled with C5G defined (menu.bas): the console's core maps
 ; the cartridge from the .a78 header itself, so
-;   * ac_mapper accepts any .a78 whose ROM fits the SRAM (384K) and loads
-;     it at address 0, with no AstroCart mapper settings;
+;   * ac_mapper accepts any .a78 whose ROM fits the SRAM (512K) and loads
+;     it at address 0, with no AstroCart mapper settings (the cart puts the
+;     cart RAM above the ROM);
 ;   * small images are not mirrored (ac_load3), the core does it;
-;   * no High Score Cart files are loaded (ac_hsload).
+;   * saves (ac_c5gsave instead of ac_hsload): the High Score Cart's ROM is
+;     in the FPGA; /ASTROCART/HSC.SAV (2K) or /ASTROCART/SAVEKEY.SAV (32K)
+;     is read into the cart's save RAM, which the cart writes back itself.
 ; The FPGA keeps the header (command 4) and sets the core up from it at
 ; launch (rtl/console/menu_cart.sv).
 ;
@@ -1492,8 +1495,7 @@ ac_hsf10
 ; A = 0, or an error from the card.
 ac_hsload
  ifconst C5G
-    lda #0                  ; C5G: no High Score Cart (yet)
-    rts
+    jmp ac_c5gsave          ; C5G version at the end of the file
  endif
     lda ac_hsflag
     lsr
@@ -1595,6 +1597,8 @@ ac_istr_pk2 = . - ac_istr
     .byte " 2 POKEYS",0
 ac_istr_hsc = . - ac_istr
     .byte " HSC",0
+ac_istr_sk = . - ac_istr
+    .byte " SAVEKEY",0
 ac_istr_math = . - ac_istr
     .byte " MATH",0
 ac_istr_ntsc = . - ac_istr
@@ -1777,9 +1781,19 @@ ac_info8a
 ac_info9
     lda SECBUF+58
     lsr
-    bcc ac_info9a
+    bcc ac_info9s
     ldy #ac_istr_hsc
     jsr ac_iputs
+ ifconst C5G
+    jmp ac_info9a
+ac_info9s
+    lsr
+    bcc ac_info9a
+    ldy #ac_istr_sk         ; (the C5G gives it a SaveKey only without the HSC bit)
+    jsr ac_iputs
+ else
+ac_info9s
+ endif
 ac_info9a
     lda ac_cfg+2
     and #$20
@@ -1833,6 +1847,12 @@ ac_load1
     rts
 ac_load1a
     lda SECBUF+58
+ ifconst C5G
+    sta ac_hsflag
+    lda SECBUF+63           ; an XM has a High Score Cart: bit 0 too
+    and #1
+    ora ac_hsflag
+ endif
     sta ac_hsflag
     jsr ac_mapper
     beq ac_load2
@@ -2325,7 +2345,7 @@ ac_stubend
 ; ---------------------------------------------------------------------------
 ac_c5gmapper
     ; C5G: everything at SRAM 0, nothing for the cart registers to map;
-    ; only a ROM larger than 384K ($060000) is refused
+    ; only a ROM larger than 512K ($080000) is refused
     lda #0
     ldx #7
 ac_c5gmap1
@@ -2336,7 +2356,7 @@ ac_c5gmap1
     sta ac_off+1
     sta ac_off+2
     lda ac_fsize+2
-    cmp #$06
+    cmp #$08
     bcc ac_c5gmap2
     bne ac_c5gmap3
     lda ac_fsize+1
@@ -2408,13 +2428,22 @@ ac_c5gi2
 ; ac_c5gload26: load 2600 image ac_sel whole at SRAM 0 and tell the cart it
 ; is a 2600 game (register $8 = $26). A = 0 when all is well.
 ; ---------------------------------------------------------------------------
+ac_c5gl9b
+    lda #$20                ; too big or empty
+    rts
 ac_c5gload26
     ldx ac_sel
-    lda ac_es3,x            ; 384K at most
-    bne ac_c5gl9
+    lda ac_es3,x            ; 512K at most
+    bne ac_c5gl9b
     lda ac_es2,x
-    cmp #$06
-    bcs ac_c5gl9
+    cmp #$08
+    bcc ac_c5gl0
+    bne ac_c5gl9b
+    lda ac_es1,x
+    ora ac_es0,x
+    bne ac_c5gl9b
+    lda #$08
+ac_c5gl0
     sta ac_fsize+2
     lda ac_es1,x
     sta ac_fsize+1
@@ -2422,7 +2451,7 @@ ac_c5gload26
     sta ac_fsize
     ora ac_fsize+1
     ora ac_fsize+2
-    beq ac_c5gl9            ; empty
+    beq ac_c5gl9b            ; empty
     lda #6                  ; clear the counts (and the 2600 flag)
     sta SDREG
     jsr ac_wait
@@ -2462,5 +2491,115 @@ ac_c5gl8
     rts
 ac_c5gl9
     lda #$20
+    rts
+
+; ---------------------------------------------------------------------------
+; ac_c5gsave (the C5G's ac_hsload): the game's save device -- ac_hsflag bit
+; 0 (High Score Cart, or an XM), else bit 1 (SaveKey) -- gets its file from
+; /ASTROCART: HSC.SAV (2K at least, into the save RAM at $1000, where the
+; HSC's RAM is) or SAVEKEY.SAV (32K at least, at 0). Command 7 then arms the
+; cart's write-back. The cart notes where each block came from, so the file
+; may be in pieces. No file: the game still has the device, nothing is kept.
+; A = 0, or an SD error.
+; ---------------------------------------------------------------------------
+ac_c5gsnm
+    .byte "HSC     SAV"
+    .byte "SAVEKEY SAV"
+ac_c5gsave
+    ldx #0                  ; ac_hsok: the name's offset in ac_c5gsnm
+    lda ac_hsflag
+    lsr
+    bcs ac_c5gs1
+    lsr
+    bcs ac_c5gs0
+    lda #0
+    rts
+ac_c5gs0
+    ldx #11
+ac_c5gs1
+    stx ac_hsok
+    jsr ac_cproot
+    jsr ac_diropen
+ac_c5gs2
+    jsr ac_dirnext
+    bcc ac_c5gs3
+ac_c5gs9
+    lda #0
+    rts
+ac_c5gs3
+    lda ac_dirent+11        ; the directory ASTROCART (its long name)
+    and #$10
+    beq ac_c5gs2
+    lda ac_lfnlen
+    cmp #9
+    bne ac_c5gs2
+    ldx #8
+ac_c5gs4
+    lda ac_lfn,x
+    jsr ac_fold
+    cmp ac_hsname,x
+    bne ac_c5gs2
+    dex
+    bpl ac_c5gs4
+    jsr ac_entclus
+    jsr ac_diropen
+ac_c5gs5
+    jsr ac_dirnext
+    bcs ac_c5gs9
+    lda ac_dirent+11
+    and #$18
+    bne ac_c5gs5
+    ldx #10
+ac_c5gs6
+    txa
+    clc
+    adc ac_hsok
+    tay
+    lda ac_dirent,x
+    cmp ac_c5gsnm,y
+    bne ac_c5gs5
+    dex
+    bpl ac_c5gs6
+    lda ac_dirent+30        ; big enough?
+    ora ac_dirent+31
+    bne ac_c5gs7
+    lda #$08                ; 2K
+    ldy ac_hsok
+    beq ac_c5gs6a
+    lda #$80                ; 32K
+ac_c5gs6a
+    sta ac_tmp
+    lda ac_dirent+29
+    cmp ac_tmp
+    bcc ac_c5gs9
+ac_c5gs7
+    jsr ac_entclus
+    lda #1
+    sta SD_CFG+1            ; command 3 -> the save RAM
+    lda #0
+    sta SD_PTR
+    sta SD_PTR+2
+    sta ac_rem+1
+    lda #$10                ; HSC: 4 blocks to $1000
+    ldx #4
+    ldy ac_hsok
+    beq ac_c5gs8
+    lda #0                  ; SaveKey: 64 blocks to 0
+    ldx #64
+ac_c5gs8
+    sta SD_PTR+1
+    stx ac_rem
+    lda #3
+    sta ac_first
+    jsr ac_ldrun
+    tax
+    lda #0
+    sta SD_CFG+1
+    txa
+    bne ac_c5gsx
+    lda #7                  ; arm the write-back
+    sta SDREG
+    jsr ac_wait
+ac_c5gsx
     rts
  endif

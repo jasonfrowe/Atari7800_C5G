@@ -27,6 +27,10 @@ out/menu.hex: ../../menu/menu.bin
 obj_console/Vconsole: tb_console.cpp sd_model.h core.f $(CONSOLE_RTL) out/menu.hex
 	verilator $(subst --top-module core_wrap,--top-module console,$(VFLAGS)) --Mdir obj_console \
 	    -GMENU_HEX='"out/menu.hex"' -f core.f $(CONSOLE_RTL) tb_console.cpp
+# the same with the saves held back 4 s (the reset-button flush test, saves-reset)
+obj_console_idle/Vconsole: tb_console.cpp sd_model.h core.f $(CONSOLE_RTL) out/menu.hex
+	verilator $(subst --top-module core_wrap,--top-module console,$(VFLAGS)) --Mdir obj_console_idle \
+	    -GMENU_HEX='"out/menu.hex"' -GSAVE_IDLE=57000000 -f core.f $(CONSOLE_RTL) tb_console.cpp
 
 run: build
 	mkdir -p out
@@ -62,3 +66,29 @@ hold: build
 
 clean:
 	rm -rf obj_dir obj_console obj_hdmi out
+
+# High Score Cart / SaveKey saves: ROM is a game whose header asks for one;
+# the card has /ASTROCART/HSC.SAV (2K of 0) and SAVEKEY.SAV (32K of $FF),
+# their clusters interleaved (--fragment). After N game frames the blocks of
+# the two files that the cart wrote back are listed. RESETAT=n presses the
+# reset button after game frame n (the menu must wait for the saves).
+# S = the output directory.
+S ?= out/saves
+BIN ?= obj_console/Vconsole
+saves: build
+	mkdir -p $(S)
+	python3 -c "open('$(S)/HSC.SAV','wb').write(bytes(2048)); open('$(S)/SAVEKEY.SAV','wb').write(b'\xff'*32768)"
+	python3 ../../tools/mkfat32.py $(S)/card.img --spc 1 --fragment --root $(ROM) \
+	    --extra ASTROCART:$(S)/HSC.SAV,$(S)/SAVEKEY.SAV > /dev/null
+	MENUDOWN=1 GAMEFIRE=1 ./$(BIN) $(S)/card.img $(N) $(S) $(ROM) | grep -v '^frame' | tee $(S)/log
+	for f in HSC SAVEKEY; do python3 ../../tools/fatcat.py $(S)/card.img /ASTROCART/$$f.SAV > $(S)/$$f.after; \
+	    python3 -c "import sys; a=open(sys.argv[1],'rb').read(); b=open(sys.argv[2],'rb').read(); \
+	    print(sys.argv[3], 'blocks changed:', [i for i in range(len(a)//512) if a[i*512:i*512+512]!=b[i*512:i*512+512]])" \
+	    $(S)/$$f.SAV $(S)/$$f.after $$f; done
+	grep -q '^PASS' $(S)/log
+
+# the reset button 30 frames after the game's SaveKey save (7800basic's
+# high score sample, ROM=), with the saves held back 4 s: the menu's core must
+# wait until the save is on the card
+saves-reset: obj_console_idle/Vconsole
+	$(MAKE) saves S=out/saves_reset N=700 RESETAT=$(RESETAT) BIN=obj_console_idle/Vconsole

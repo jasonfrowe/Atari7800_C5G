@@ -21,11 +21,15 @@
 //
 // LEDs (lit = on)
 //   LEDR0 a game is running (off: the menu)   LEDR1 core PLL locked
-//   LEDR2 the core is in 2600 mode   LEDR8 HPD   LEDR9 I2C error (sticky)
+//   LEDR2 the core is in 2600 mode   LEDR3 saves armed (a save file was
+//   loaded)   LEDR4 a save is waiting or being written
+//   LEDR5 a save write failed   LEDR8 HPD   LEDR9 I2C error (sticky)
 //   LEDG0 heartbeat  LEDG1 video PLL  LEDG2 audio PLL  LEDG3 ADV7513 set up
 //   LEDG4 codec set up   LEDG5-7 I2S lines
 //
-// Reset: CPU_RESET_n (KEY4) restarts everything: back to the menu.
+// Reset: CPU_RESET_n (KEY4) restarts everything: back to the menu -- except
+// the core PLL and the saves' write-back (rst_cp: PLL lock only), so a High
+// Score Cart / SaveKey save the game has just made still reaches the card.
 // HEX0/HEX1 are driven off; HEX2/HEX3 are GPIO pins, left alone.
 // ============================================================================
 
@@ -91,15 +95,17 @@ module c5g_top (
     pll_one #(.OUT_FREQ("12.288000 MHz")) u_pll_audio (
         .refclk(CLOCK_50_B6A), .rst(~CPU_RESET_n), .outclk(clk_audio), .locked(locked_a));
     pll_core u_pll_core (
-        .refclk(CLOCK_50_B7A), .rst(~CPU_RESET_n), .clk_sys(clk_sys), .clk_vid(clk_vid), .locked(locked_c));
+        .refclk(CLOCK_50_B7A), .rst(1'b0), .clk_sys(clk_sys), .clk_vid(clk_vid), .locked(locked_c));
 
-    reg [2:0] rst_v_sync = 3'b111, rst_a_sync = 3'b111, rst_c_sync = 3'b111;
+    reg [2:0] rst_v_sync = 3'b111, rst_a_sync = 3'b111, rst_c_sync = 3'b111, rst_cp_sync = 3'b111;
     always @(posedge clk_video) rst_v_sync <= {rst_v_sync[1:0], ~locked_v | rst50};
     always @(posedge clk_audio) rst_a_sync <= {rst_a_sync[1:0], ~locked_a | rst50};
     always @(posedge clk_vid)   rst_c_sync <= {rst_c_sync[1:0], ~locked_c | rst50};
+    always @(posedge clk_vid)   rst_cp_sync <= {rst_cp_sync[1:0], ~locked_c};
     wire rst_v = rst_v_sync[2];
     wire rst_a = rst_a_sync[2];
     wire rst_c = rst_c_sync[2];     // clk_vid domain; the core samples it on clk_sys (same PLL)
+    wire rst_cp = rst_cp_sync[2];   // the same without the button
 
     // ---- controls (clk_sys) -------------------------------------------------
     reg [9:0] sw_s1, sw_s;
@@ -126,9 +132,10 @@ module c5g_top (
     wire [15:0] audio_l, audio_r;
     wire [15:0] sram_d_out;
     wire        sram_d_oe;
+    wire [2:0]  save_led;
 
     console #(.MENU_HEX("menu.hex")) u_console (
-        .clk_sys(clk_sys), .clk_vid(clk_vid), .reset(rst_c),
+        .clk_sys(clk_sys), .clk_vid(clk_vid), .reset(rst_c), .reset_pwr(rst_cp), .save_led(save_led),
         .joya(joya), .joyb(6'd0),
         .sw_reset(~key_s[0]), .sw_select(sw_s[5]), .sw_pause(~key_s[1]),
         .sw_ldiff(sw_s[9]), .sw_rdiff(sw_s[8]),
@@ -236,7 +243,7 @@ module c5g_top (
     reg [25:0] beat;
     always @(posedge clk50) beat <= beat + 1'd1;
 
-    assign LEDR = {i2c_err, hpd, 5'd0, tia_en, locked_c, ~menu_mode};
+    assign LEDR = {i2c_err, hpd, 2'd0, save_led[2], save_led[1], save_led[0], tia_en, locked_c, ~menu_mode};
     assign LEDG = {sd, lrclk, sclk, codec_ok, adv_ok, locked_a, locked_v, beat[25]};
     assign HEX0 = 7'h7F;
     assign HEX1 = 7'h7F;

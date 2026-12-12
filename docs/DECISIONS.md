@@ -179,3 +179,33 @@ come in on two ribbon cables, one for power + colour and one for game select + r
 difficulty switches sit on the 2600+'s own PCB, so the console board has to
 carry its own difficulty switches in the same places (user measuring them). Slot: TE/AMP 2-5530843-7 (36 positions; 5/6 and 31/32 are the gaps).
 
+
+## 2026-12-12 (saves, large ROMs, title)
+
+**D22. High Score Cart and SaveKey saves on the SD card.** The core's own
+HSC (its ROM is built into the core, mem4.mif) and SaveKey
+(EEPROM_24LC0X) are switched on from the game's header: byte 58 bit 0 or an
+XM (byte 63 bit 0) gives the HSC; bit 1 alone gives a SaveKey in the right
+port (it replaces that joystick's down). Both keep their RAM in one 32K
+block-RAM "save RAM" in menu_cart (the HSC's 2K at $1000 of it). The files
+are global, as the real devices are: /ASTROCART/HSC.SAV (2048 bytes, the
+same file the AstroCart uses) and /ASTROCART/SAVEKEY.SAV (32768 bytes). The
+menu reads the file into the save RAM before the launch (register $9 bit 0
+sends command 3 there) and arms the write-back (command 7). The cart notes
+the LBA of each block as it is read, so the file may be in pieces, and
+writes back the blocks the game changed 0.5 s after its last write. The
+reset button no longer resets the core PLL, the SD interface or the
+write-back; after a reset the menu's core is held until the changed blocks
+are on the card. No file: the game still has its HSC/SaveKey, nothing is
+kept. The files have to exist (the menu does not create files). LEDR3 armed,
+LEDR4 a save waiting/being written, LEDR5 a write failed.
+
+**D23. ROMs up to 512 KB.** The cart RAM moves to the top of the SRAM:
+128K at $60000 for ROMs up to 384K (as before), else the largest power of
+two from 64K down to 16K that fits above the ROM. With less than 16K left (a
+512K ROM; some of them want 16K of RAM at $4000) the cart RAM is the menu's
+16K of block RAM, which nothing uses while a game runs. ROMs over 512K (528K
+"extra bank" images, the 1M Covox/Bad Apple demos) do not fit the SRAM;
+they would need the LPDDR2 (not planned yet).
+
+**D24. Menu title "ATARI 7800 C5G".**

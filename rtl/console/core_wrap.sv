@@ -4,8 +4,13 @@
 // answering one clk_sys after the address, as the core's block RAMs do.
 //
 // Settings as the MiSTer wrapper (Atari7800.sv) sets them by default, with
-// the BIOS bypassed: NTSC, "warm" palette, border hidden (320 pixels a line), no overscan, no
-// High Score Cart, no blend, joysticks on both ports.
+// the BIOS bypassed: NTSC, "warm" palette, border hidden (320 pixels a line), no overscan,
+// no blend, joysticks on both ports. The High Score Cart and the SaveKey as
+// the wrapper does them (hsc_en, EEPROM_24LC0X), their RAM outside
+// (menu_cart's save RAM, bk_*): the HSC's 2K at $1000-$17FF of it (the
+// CPU's address bits 14-0), the SaveKey's 32K all of it. The SaveKey is on
+// the right port (RIOT port A bits 3 SCL, 2 SDA), where it replaces the
+// joystick's down.
 `timescale 1ns / 1ps
 module core_wrap (
 	input  logic        clk_sys,    // 14.318 MHz
@@ -21,6 +26,14 @@ module core_wrap (
 	input  logic [31:0] cart_size,
 	input  logic        math_en,
 	input  logic        tia_mode,
+	input  logic        hsc_en,     // a High Score Cart at $1000-$17FF / $3000-$3FFF
+	input  logic        sk_en,      // a SaveKey in the right port
+
+	// save RAM (32K, 1 clk latency)
+	output logic [14:0] bk_addr,
+	output logic        bk_we,
+	output logic  [7:0] bk_wdata,
+	input  logic  [7:0] bk_q,
 	// 2600 bank switching, from detect2600 (console.sv)
 	input  logic  [5:0] force_bs,
 	input  logic        sc,
@@ -71,6 +84,12 @@ module core_wrap (
 	input  logic  [7:0] ext_rdata
 );
 	logic [7:0] PAout, PBout, PBin, PAin;
+	logic        sk_sda, sk_write;
+	logic  [7:0] sk_wdata;
+	logic [14:0] sk_addr;
+	/* verilator lint_off UNUSEDSIGNAL */
+	logic        sk_read;
+	/* verilator lint_on UNUSEDSIGNAL */
 	logic [3:0] idump;
 	logic [1:0] ilatch;
 	/* verilator lint_off UNUSEDSIGNAL */
@@ -99,7 +118,20 @@ module core_wrap (
 	assign PBin[1] = ~sw_select;
 	assign PBin[0] = ~sw_reset;
 	assign PAin[7:4] = {~joya[0], ~joya[1], ~joya[2], ~joya[3]};
-	assign PAin[3:0] = {~joyb[0], ~joyb[1], ~joyb[2], ~joyb[3]};
+	assign PAin[3]   = ~joyb[0];
+	assign PAin[2]   = sk_en ? sk_sda : ~joyb[1];
+	assign PAin[1:0] = {~joyb[2], ~joyb[3]};
+
+	// SaveKey (24LC256) and the save RAM's port, as Atari7800.sv
+	EEPROM_24LC0X #(.ADDR_WIDTH(15), .PAGE_WIDTH(6)) savekey (
+		.clk(clk_sys), .ce(1'b1), .reset(reset || !sk_en),
+		.SCL(PAout[3]), .SDA_in(PAout[2]), .SDA_out(sk_sda),
+		.E_id(3'd0), .WC_n(1'b0),
+		.data_from_ram(bk_q), .data_to_ram(sk_wdata), .ram_addr(sk_addr),
+		.ram_read(sk_read), .ram_write(sk_write), .ram_done(1'b1));
+	assign bk_addr  = sk_en ? sk_addr  : AB[14:0];
+	assign bk_wdata = sk_en ? sk_wdata : dout;
+	assign bk_we    = sk_en ? sk_write : (~RW & hsc_ram_cs);
 	// 7800 mode: each button on its paddle line, either one on the fire
 	// latch -- except in two-button mode (the game drives RIOT port B bit 2,
 	// bit 4 for player 2, low), where pin 6 is pulled up strongly and the
@@ -116,7 +148,7 @@ module core_wrap (
 		.RED(red), .GREEN(green), .BLUE(blue), .HSync(hsync), .VSync(vsync),
 		.HBlank(hblank), .VBlank(vblank), .VBlank_orig, .ce_pix,
 		.PAL(1'b0), .pal_temp(2'd0),
-		.hsc_en(1'b0), .hsc_ram_cs, .hsc_ram_dout(8'h00),
+		.hsc_en(hsc_en && !sk_en), .hsc_ram_cs, .hsc_ram_dout(bk_q),
 		.dout, .cpu_ce,
 		.AUDIO_R(audio_r), .AUDIO_L(audio_l),
 		.show_border(1'b0), .show_overscan(1'b0),

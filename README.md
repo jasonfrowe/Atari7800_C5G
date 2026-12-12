@@ -12,6 +12,17 @@ core, with HDMI 720p video and line-out sound
 ([docs/HDMI_AUDIO_MOD.md](docs/HDMI_AUDIO_MOD.md)); real joysticks and
 console switches are milestone 4.
 
+The SD card: .a78 games (ROMs up to 512 KB) and 2600 images (.a26/.bin)
+anywhere on the card. For High Score Cart and SaveKey saves make a folder
+`ASTROCART` in the root with two files the menu reads and the console writes
+back (it does not create them; an AstroCart's card already has HSC.SAV):
+
+```bash
+mkdir -p /Volumes/CARD/ASTROCART
+python3 -c "open('/Volumes/CARD/ASTROCART/HSC.SAV','wb').write(bytes(2048))"
+python3 -c "open('/Volumes/CARD/ASTROCART/SAVEKEY.SAV','wb').write(b'\xff'*32768)"
+```
+
 ```bash
 (cd sim/m1 && make)        # benches (Verilator)
 quartus/build.sh           # bitstream, on peel (Quartus Prime Lite 17.0)

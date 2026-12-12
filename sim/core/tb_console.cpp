@@ -100,9 +100,9 @@ int main(int argc, char **argv) {
         vid++;
     };
 
-    d->reset = 1;
+    d->reset = 1; d->reset_pwr = 1;
     for (int i = 0; i < 4000; i++) step();
-    d->reset = 0;
+    d->reset = 0; d->reset_pwr = 0;
 
     std::vector<std::vector<uint32_t>> cur;
     std::vector<uint32_t> line;
@@ -120,10 +120,14 @@ int main(int argc, char **argv) {
         bool holdfire = getenv("HOLDFIRE") != nullptr;
         if (d->menu_mode) {
             bool fire = menu_frames >= 120 && (holdfire || (menu_frames % 90) < 4);
-            d->joya = fire ? 0x10 : 0x00;
+            // MENUDOWN=1: down once first (past /ASTROCART/, sorted first)
+            bool down = getenv("MENUDOWN") && menu_frames >= 100 && menu_frames < 104;
+            d->joya = fire ? 0x10 : down ? 0x04 : 0x00;
             if (menu_frames > 3000) { printf("FAIL: no launch after %d menu frames\n", menu_frames); return 1; }
         } else {
             d->joya = (holdfire && (launch_vid < 0 || vid < launch_vid + (long)57272727)) ? 0x10 : 0;
+            // GAMEFIRE=1: fire for 4 frames in every 60 of the game (high score entry)
+            if (getenv("GAMEFIRE") && game >= 0 && game % 60 >= 30 && game % 60 < 34) d->joya = 0x10;
             static bool reported = false;
             if (holdfire && !reported && !d->core_held && launch_vid >= 0) {
                 double t = (vid - launch_vid) / 57.272727e6;
@@ -189,6 +193,24 @@ int main(int argc, char **argv) {
                 } else {
                     game++;
                     printf("frame %d video %08X audio %08X\n", game, vcrc, acrc);
+                    // RESETAT=n -- press the reset button (not power) after game
+                    // frame n: the menu's core must be held until the saves
+                    // the game made are on the card
+                    if (getenv("RESETAT") && game == atoi(getenv("RESETAT"))) {
+                        long w0 = sd.writes;
+                        printf("reset at game frame %d: saves %d%d%d (failed, waiting, armed), %ld SD writes so far\n",
+                               game, d->save_led >> 2 & 1, d->save_led >> 1 & 1, d->save_led & 1, w0);
+                        d->reset = 1;
+                        for (int i = 0; i < 4000; i++) step();
+                        d->reset = 0;
+                        long t0 = vid;
+                        while (d->core_held && vid - t0 < 4L * 57272727) step();
+                        printf("reset: menu's core released after %.3f s; %ld blocks written meanwhile; saves %d%d%d\n",
+                               (vid - t0) / 57.272727e6, sd.writes - w0,
+                               d->save_led >> 2 & 1, d->save_led >> 1 & 1, d->save_led & 1);
+                        if (d->save_led & 2) { printf("FAIL: saves still waiting after the reset\n"); fails++; }
+                        game = game_frames;
+                    }
                     // DUMP=first:last -- write those game frames as OUTDIR/gNNN.ppm
                     if (getenv("DUMP")) {
                         int a0 = 0, a1 = -1;
@@ -204,6 +226,9 @@ int main(int argc, char **argv) {
         pvs = d->vsync;
     }
     (void)launch_vid;
+    printf("%ld SD block writes; saves %d%d%d (failed, waiting, armed)\n", sd.writes,
+           d->save_led >> 2 & 1, d->save_led >> 1 & 1, d->save_led & 1);
+    if (d->save_led & 4) { printf("FAIL: a save write failed\n"); fails++; }
     printf("%d SRAM write errors\n", sram_errors);
     if (game < 0) fails++;
     printf("%s: console flow\n", (fails || sram_errors) ? "FAIL" : "PASS");

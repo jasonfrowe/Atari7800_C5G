@@ -20,9 +20,12 @@
 // ideal one-cycle memory to show that this is invisible to the core.
 //
 // SRAM layout (byte addresses; SRAM_A = byte >> 1, lane = byte bit 0):
-//   0x00000-0x5FFFF  ROM, up to 384 KB
-//   0x60000-0x7FFFF  cart RAM, 128 KB (cartram_addr[16:0], as the core's own
-//                    block-RAM version uses)
+//   0x00000-         ROM, up to 512 KB
+//   ram_base-0x7FFFF cart RAM: cartram_addr[16:0] & ram_mask. 128 KB at
+//                    0x60000 (the core's own block-RAM version's size) for
+//                    ROMs up to 384 KB; for larger ones menu_cart picks what
+//                    fits above the ROM, or none (ram_en low: cart RAM
+//                    writes are dropped)
 // ============================================================================
 
 `timescale 1ns / 1ps
@@ -40,6 +43,9 @@ module vcart_sram (
     input  wire        cartram_rd,
     input  wire [7:0]  cartram_wrdata,
     output reg  [7:0]  cartram_data,
+    input  wire [18:0] ram_base,    // (steady while the game runs)
+    input  wire [16:0] ram_mask,
+    input  wire        ram_en,
 
     // loader (clk_sys domain, like the core): while `loading`, the slot
     // belongs to it: each clk_sys cycle with ld_we high is one write
@@ -60,8 +66,6 @@ module vcart_sram (
     output reg         SRAM_LB_n,
     output reg         SRAM_UB_n
 );
-    localparam [18:0] RAM_BASE = 19'h60000;
-
     // Find v1: a toggle on clk_sys, seen changed on clk_vid
     reg tog = 1'b0;
     always @(posedge clk_sys) tog <= ~tog;
@@ -93,8 +97,8 @@ module vcart_sram (
                 op_wr  <= ld_we;
                 op_ram <= 1'b0;
                 wdata  <= ld_data;
-            end else if (cartram_wr || cartram_rd) begin
-                a      = RAM_BASE + {2'b00, cartram_addr[16:0]};
+            end else if (ram_en && (cartram_wr || cartram_rd)) begin
+                a      = ram_base + {2'b00, cartram_addr[16:0] & ram_mask};
                 op_wr  <= cartram_wr;
                 op_ram <= 1'b1;
                 wdata  <= cartram_wrdata;
@@ -107,10 +111,10 @@ module vcart_sram (
             lane      <= a[0];
             SRAM_CE_n <= 1'b0;
             // reads enable both bytes; a write only its own
-            SRAM_OE_n <= (loading ? ld_we : cartram_wr);
-            SRAM_LB_n <= (loading ? ld_we : cartram_wr) &  a[0];
-            SRAM_UB_n <= (loading ? ld_we : cartram_wr) & ~a[0];
-            SRAM_D_oe <= (loading ? ld_we : cartram_wr);
+            SRAM_OE_n <= (loading ? ld_we : ram_en & cartram_wr);
+            SRAM_LB_n <= (loading ? ld_we : ram_en & cartram_wr) &  a[0];
+            SRAM_UB_n <= (loading ? ld_we : ram_en & cartram_wr) & ~a[0];
+            SRAM_D_oe <= (loading ? ld_we : ram_en & cartram_wr);
             SRAM_WE_n <= 1'b1;
         end else if (at_v2) begin
             SRAM_WE_n <= ~op_wr;

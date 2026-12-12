@@ -45,7 +45,7 @@
 
 start
  clearscreen
- plotchars 'ASTROCART V4' 1 56 0
+ plotchars 'ATARI 7800 C5G' 1 52 0
  plotchars 'READING THE SD CARD' 0 42 10
  drawscreen
  drawscreen
@@ -148,7 +148,7 @@ end
 skip_line
  next
  clearscreen
- plotchars 'ASTROCART V4' 1 56 0
+ plotchars 'ATARI 7800 C5G' 1 52 0
  plotchars $7200 2 8 1 32
  if rows > 0 then plotchars $4600 0 8 3 32
  if rows > 1 then plotchars $4620 0 8 4 32
@@ -205,7 +205,7 @@ do_load
  jsr ac_line
 end
  clearscreen
- plotchars 'ASTROCART V4' 1 56 0
+ plotchars 'ATARI 7800 C5G' 1 52 0
  plotchars 'LOADING' 2 66 9
  plotchars $4600 0 16 11 32
  drawscreen
@@ -230,7 +230,7 @@ show_error
  gosub hexdigit
  hexbuf1 = tmp
  clearscreen
- plotchars 'ASTROCART V4' 1 56 0
+ plotchars 'ATARI 7800 C5G' 1 52 0
  if err = $0E then plotchars 'CARTRIDGE HARDWARE NOT FOUND' 2 24 9 : goto error_shown
  if err = $01 then plotchars 'NO SD CARD' 2 60 9 : goto error_shown
  if err < $10 then plotchars 'SD CARD ERROR' 2 54 9 : goto error_shown
