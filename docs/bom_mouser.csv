@@ -1,0 +1,25 @@
+Board,Qty,Manufacturer,Manufacturer Part Number,Mouser Part Number,Description
+controls,3,Texas Instruments,SN74HC165N,595-SN74HC165N,8-bit parallel-load shift register PDIP-16
+controls,2,onsemi,2N3906BU,,PNP transistor TO-92
+controls,2,Yageo,CFR-50JB-52-47R,,47 ohm 1/2 W carbon film
+controls,2,Yageo,CFR-25JB-52-100R,,100 ohm 1/4 W carbon film
+controls,26,Yageo,CFR-25JB-52-1K,,1k 1/4 W carbon film
+controls,2,Yageo,CFR-25JB-52-10K,,10k 1/4 W carbon film
+controls,4,Yageo,CFR-25JB-52-47K,,47k 1/4 W carbon film
+controls,3,Bourns,4610X-101-103LF,,10k x9 bussed resistor network SIP-10
+controls,4,Omron,B3F-1000,,tactile switch 6x6 mm through-hole
+controls,2,E-Switch,EG1218,,slide switch SPDT through-hole
+controls,3,KEMET,C320C104K5R5TA,,100 nF 50 V ceramic radial
+controls,1,Panasonic,ECA-1EM100,,10 uF 25 V electrolytic radial
+cart,3,Texas Instruments,SN74AHCT541N,,octal buffer 3-state PDIP-20 (5 V)
+cart,1,Texas Instruments,SN74LVC245AN,595-SN74LVC245AN,octal transceiver PDIP-20 (3.3 V; 5 V tolerant)
+cart,1,Texas Instruments,SN74LV125AN,,quad buffer 3-state PDIP-14
+cart,1,Littelfuse,RXEF050,,PTC resettable fuse 0.5 A hold radial
+cart,1,Yageo,CFR-25JB-52-4K7,,4.7k 1/4 W carbon film
+cart,4,Yageo,CFR-25JB-52-10K,,10k 1/4 W carbon film
+cart,4,Yageo,CFR-25JB-52-33R,,33 ohm 1/4 W carbon film
+cart,1,Panasonic,ECA-1EM100,,10 uF 25 V electrolytic radial
+cart,1,Panasonic,ECA-1EM470,,47 uF 25 V electrolytic radial
+cart,1,CUI Devices,SJ1-3533NG,,3.5 mm stereo jack through-hole
+cart,5,KEMET,C320C104K5R5TA,,100 nF 50 V ceramic radial
+cart,1,Sullins,EBC16DRXH,,card edge 2x16 0.100 in dual readout (check the datasheet)

@@ -1,6 +1,6 @@
 # Controls board (milestone 4): two DB9 joysticks and the console switches
 
-Draft for review. Option A of PLAN.md section 4 (DECISIONS.md D6): the
+Draft for review; through-hole parts (BOM.md). Option A of PLAN.md section 4 (DECISIONS.md D6): the
 inputs come in through three 74HC165 shift registers (3 FPGA pins), two
 more pins drive the 7800 two-button mode, everything at 3.3 V on the C5G's
 2x20 GPIO header (JP9).

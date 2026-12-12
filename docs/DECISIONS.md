@@ -140,7 +140,7 @@ and S2 on the back of the C5G must be OFF.
 | 18 | 15 | HALT | cart | out |
 | 19 | 16 | PHI2 (CLK2) | cart | out (PLL clock-output pin) |
 | 20 | 17 | DATA_OE_n | cart | out (through an AHCT541 channel) |
-| 21 | 18 | SLOT_EN | cart | out (slot power, buffer enables) |
+| 21 | 18 | SLOT_OE_n | cart | out (the AHCT541s' /OE; 10k pull-up: off while the FPGA configures) |
 | 22-28 | 19-25 | A0-A6 | cart | out |
 | 29 | | +3.3 V | controls | |
 | 30 | | GND | both | |
@@ -148,5 +148,8 @@ and S2 on the back of the C5G must be OFF.
 | 40 | 35 | spare | | |
 
 The controls use 5 pins, the cartridge 30; 1 spare. The cartridge
-transceiver's DIR is the buffered 5 V R/W (side A on 5 V), so it costs no
-pin. Controls board: docs/HW_CONTROLS.md; parts for both: docs/BOM.md.
+transceiver's DIR is the buffered 5 V R/W, so it costs no pin.
+Through-hole parts (2026-12-11): the data transceiver is a 74LVC245A at
+3.3 V (5 V-tolerant inputs) instead of the 74LVC8T245, which has no DIP;
+IRQ comes in through a 74LV125A; the slot is always powered (change carts
+with the console off), so there is no load switch. Controls board: docs/HW_CONTROLS.md; parts for both: docs/BOM.md.
