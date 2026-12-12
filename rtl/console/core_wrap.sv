@@ -11,6 +11,7 @@ module core_wrap (
 	input  logic        clk_sys,    // 14.318 MHz
 	input  logic        clk_vid,    // 57.27 MHz, 4 x clk_sys, rising edges aligned
 	input  logic        reset,
+	input  logic        loading,    // clears the console's RAM (as the MiSTer wrapper does on a download)
 
 	// cartridge header fields (Atari7800.sv names)
 	input  logic [15:0] cart_flags,
@@ -55,7 +56,15 @@ module core_wrap (
 	output logic        ce_pix,
 	output logic        tia_en,
 	output logic [15:0] audio_l,
-	output logic [15:0] audio_r
+	output logic [15:0] audio_r,
+
+	// register window $0460-$046F (the menu's registers)
+	input  logic        ext_en,
+	output logic        ext_wr,
+	output logic        ext_rd,
+	output logic  [3:0] ext_addr,
+	output logic  [7:0] ext_wdata,
+	input  logic  [7:0] ext_rdata
 );
 	logic [7:0] PAout, PBout, PBin, PAin;
 	logic [3:0] idump;
@@ -104,7 +113,7 @@ module core_wrap (
 		.cart_xm, .math_en, .clk_vid,
 		.cart_read, .cart_out(cart_data), .bios_out(8'h00), .AB,
 		.cart_addr_out(cart_addr), .cart_flags, .cart_mapper, .cart_save, .cart_size,
-		.cart_din, .RW, .loading(1'b0),
+		.cart_din, .RW, .loading,
 		.cartram_addr, .cartram_wr, .cartram_rd, .cartram_wrdata, .cartram_data,
 		.clk_arm(clk_vid), .arm_reset(reset),
 		.mapper_load_start(1'b0), .mapper_load_addr(25'd0), .mapper_load_valid(1'b0),
@@ -123,6 +132,7 @@ module core_wrap (
 		.use_stereo(1'b0), .ps2_key(11'd0), .pokey_irq(1'b0),
 		.minnie_en(1'b0), .minnie_alt(1'b0), .decomb(1'b0), .mapper(6'd0),
 		.pal_load(1'b0), .pal_addr(10'd0), .pal_wr(1'b0), .pal_data(8'h00),
-		.blend(1'b0), .i_read, .pix_index
+		.blend(1'b0), .i_read, .pix_index,
+		.ext_en, .ext_wr, .ext_rd, .ext_addr, .ext_wdata, .ext_rdata
 	);
 endmodule

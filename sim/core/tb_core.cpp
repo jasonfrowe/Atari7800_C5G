@@ -1,10 +1,7 @@
 // The core (rtl/console/core_wrap.sv) running a cartridge image from a .a78 file.
-// Built with -DCONSOLE: rtl/console/console.sv instead, i.e. the core behind the
-// virtual cartridge's SRAM controller and the boot loader, with the SRAM
-// modelled here at its pins (data valid one clk_vid after the address
-// settles, garbage before; writes checked for stable address and data).
-// Every frame prints a CRC of its pixels and of the audio, so the two
-// builds can be compared frame by frame.
+// Every frame prints a CRC of its pixels and of the audio; tb_console runs
+// the whole console (menu, SD card, SRAM) and prints the same from the
+// game's start, so the two can be compared frame by frame.
 //
 //   ./obj_dir/Vcore_sim GAME.a78 FRAMES [OUTDIR]
 //
@@ -18,13 +15,8 @@
 // Header fields are read as the MiSTer wrapper reads them (Atari7800.sv):
 // bytes 49-52 ROM size, 53-54 flags, 58 save device, 59-61 "ACM", 63 XM,
 // 64 mapper (v4 headers only).
-#ifdef CONSOLE
-#include "Vconsole.h"
-typedef Vconsole Top;
-#else
 #include "Vcore_wrap.h"
 typedef Vcore_wrap Top;
-#endif
 #include "verilated.h"
 #include <cstdio>
 #include <cstdint>
@@ -87,14 +79,6 @@ int main(int argc, char **argv) {
     d->cart_mapper = file[0] >= 4 ? file[64] : 0;
     d->cart_size = size;
     d->tia_mode = 0;
-#ifdef CONSOLE
-    d->rom_size = size;
-    std::vector<uint16_t> sram(1 << 18, 0xA5A5);
-    uint32_t last_a = 0xFFFFFFFF, we_a = 0;
-    uint16_t we_d = 0;
-    bool pwe = true;
-    int sram_errors = 0;
-#endif
     printf("%s: header v%d, ROM %u bytes, flags %04X, save %d, math %d, xm %02X, mapper %d\n",
            argv[1], file[0], size, d->cart_flags, d->cart_save, d->math_en, d->cart_xm, d->cart_mapper);
 
@@ -105,28 +89,6 @@ int main(int argc, char **argv) {
         bool sys_rise = (vid % 4) == 0;
         d->clk_vid = 1; if (sys_rise) d->clk_sys = 1;
         d->eval();
-#ifdef CONSOLE
-        {
-            // SRAM at its pins, sampled at each clk_vid rise
-            uint32_t a = d->SRAM_A;
-            bool we = d->SRAM_WE_n;
-            if (pwe && !we) { we_a = a; we_d = d->SRAM_D_out; }
-            if (!pwe && we) {                       // end of a write
-                if (a != we_a || d->SRAM_D_out != we_d || !d->SRAM_D_oe) {
-                    if (sram_errors++ < 5) printf("SRAM write unstable at %ld: A %05X/%05X D %04X/%04X oe %d\n",
-                                                  vid, a, we_a, d->SRAM_D_out, we_d, d->SRAM_D_oe);
-                }
-                uint16_t &m = sram[a];
-                if (!d->SRAM_LB_n) m = (m & 0xFF00) | (we_d & 0x00FF);
-                if (!d->SRAM_UB_n) m = (m & 0x00FF) | (we_d & 0xFF00);
-            }
-            pwe = we;
-            bool reading = !d->SRAM_CE_n && !d->SRAM_OE_n && we;
-            if (reading && !d->SRAM_D_oe && a == last_a) d->SRAM_D_in = sram[a];
-            else d->SRAM_D_in = 0x5A5A;                // address just changed, or not reading
-            last_a = a;
-        }
-#else
         if (sys_rise) {
             // block-RAM-like answers: registered on this clk_sys edge
             uint32_t a = d->cart_addr;
@@ -135,7 +97,6 @@ int main(int argc, char **argv) {
             if (d->cartram_wr) cartram[ra] = d->cartram_wrdata;
             d->cartram_data = cartram[ra];
         }
-#endif
         d->clk_vid = 0; if ((vid % 4) == 2) d->clk_sys = 0;
         d->eval();
         vid++;
@@ -165,9 +126,6 @@ int main(int argc, char **argv) {
                        done, cur.lines.size(), line.size() - 1, rgb, d->pix_index, nwarm[d->pix_index]);
         }
         acrc = mix(acrc, (uint32_t)d->audio_l << 16 | d->audio_r);
-#ifdef CONSOLE
-        if (!d->loaded) acrc = 0;                  // count from the core's start, as the ideal build
-#endif
         if (d->hblank && !phb && !line.empty()) { cur.lines.push_back(line); widths[line.size()]++; line.clear(); }
         phb = d->hblank;
         if (d->vsync && !pvs) {
@@ -197,10 +155,6 @@ int main(int argc, char **argv) {
     for (auto &kv : widths) printf(" %zu x%d", kv.first, kv.second);
     printf("\n%d frames, %ld pixels, %d index mismatches, %.1f s of console time\n",
            frames, pixels, mismatches, vid / 57.272727e6);
-#ifdef CONSOLE
-    printf("%d SRAM write errors\n", sram_errors);
-    if (sram_errors) mismatches++;
-#endif
     delete d;
     return mismatches ? 1 : 0;
 }

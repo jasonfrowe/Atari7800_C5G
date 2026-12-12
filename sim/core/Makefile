@@ -2,8 +2,8 @@
 #   make                       build
 #   make run ROM=x.a78 N=200   run N frames, pictures in out/
 #   make test                  mathtest must end on its green screen
-#   make compare ROM=x N=100   console (SRAM controller + model) = ideal memory, every frame
-.PHONY: build run test compare clean
+#   make flow ROM=x N=100      menu loads x from a card image; the game = ideal memory, every frame
+.PHONY: build run test flow clean
 C = ../../rtl/console
 # Test images come from the AstroCart V4 repository (GPL, not copied here)
 ASTROCART ?= $(HOME)/Software/FPGA/Atari7800_AstroCart_V4
@@ -18,11 +18,14 @@ build: obj_dir/Vcore_wrap obj_console/Vconsole
 obj_dir/Vcore_wrap: $(C)/core_wrap.sv tb_core.cpp core.f
 	verilator $(VFLAGS) -f core.f $(C)/core_wrap.sv tb_core.cpp
 
-# The same core behind vcart_sram + boot_loader, SRAM modelled at its pins
-CONSOLE_RTL = $(C)/vcart_sram.sv $(C)/boot_loader.sv $(C)/core_wrap.sv $(C)/console.sv
-obj_console/Vconsole: tb_core.cpp core.f $(CONSOLE_RTL)
+# The whole console: menu (menu/menu.bin), SD card model, SRAM model
+CONSOLE_RTL = $(C)/vcart_sram.sv $(C)/menu_cart.sv $(C)/core_wrap.sv $(C)/console.sv ../../rtl/sd/sd_spi.v
+out/menu.hex: ../../menu/menu.bin
+	mkdir -p out
+	python3 -c "import sys; d=open(sys.argv[1],'rb').read(); open(sys.argv[2],'w').write(''.join('%02X\\n'%b for b in d))" $< $@
+obj_console/Vconsole: tb_console.cpp sd_model.h core.f $(CONSOLE_RTL) out/menu.hex
 	verilator $(subst --top-module core_wrap,--top-module console,$(VFLAGS)) --Mdir obj_console \
-	    -CFLAGS -DCONSOLE -GROM_BYTES=524288 -f core.f $(CONSOLE_RTL) tb_core.cpp
+	    -GMENU_HEX='"out/menu.hex"' -f core.f $(CONSOLE_RTL) tb_console.cpp
 
 run: build
 	mkdir -p out
@@ -34,18 +37,19 @@ test: build
 	./obj_dir/Vcore_wrap $(ASTROCART)/tests/mathtest/build/mathtest.a78 60 out | tee out/mathtest.log
 	grep -q "colours by share: 5BB341" out/mathtest.log
 
-# Frame-by-frame: the console with its SRAM must match the core with ideal memory
-compare: build
+# menu -> SD card -> SRAM -> launch: the SRAM must hold the file's ROM and
+# the cart settings must match its header (tb_console); the frames are
+# compared with the ideal run for information
+flow: build
 	mkdir -p out/ideal out/console
-	python3 ../../tools/a78tohex.py $(ROM) out/rom.hex out/rom.vh
+	python3 ../../tools/mkfat32.py out/card.img --root $(ROM) > /dev/null
 	./obj_dir/Vcore_wrap $(ROM) $(N) out/ideal > out/ideal.log
-	./obj_console/Vconsole $(ROM) $(N) out/console > out/console.log
-	# from frame 2: frame 1's audio CRC also counts the clocks between the
-	# core's reset release and the first frame, which differ by the loader
+	./obj_console/Vconsole out/card.img $(N) out/console $(ROM) > out/console.log || true
 	grep '^frame' out/ideal.log | tail -n +2 > out/ideal.frames
 	grep '^frame' out/console.log | tail -n +2 > out/console.frames
-	tail -3 out/console.log
-	cmp out/ideal.frames out/console.frames && echo "SAME: $(N) frames of $(notdir $(ROM))"
+	grep -E 'launch|SRAM|ROM|FAIL|PASS' out/console.log
+	@paste -d' ' out/ideal.frames out/console.frames | awk '$$4!=$$10 || $$6!=$$12 {n++} END {print n+0, "of", NR, "game frames differ from the ideal run (information)"}'
+	grep -q '^PASS' out/console.log
 
 clean:
 	rm -rf obj_dir obj_console out

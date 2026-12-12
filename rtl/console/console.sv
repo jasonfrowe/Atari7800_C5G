@@ -1,61 +1,83 @@
-// The console behind the cartridge slot: the core (core_wrap), the virtual
-// cartridge's SRAM controller (vcart_sram) and milestone 2's boot loader.
-// The SRAM is outside: the board's chip (c5g_top), or the C++ model of
-// sim/core.
+// The console behind the cartridge slot: the core (core_wrap) and the
+// virtual cartridge -- the menu cartridge it boots into (menu_cart: menu
+// ROM/RAM in block RAM, SD card, loader) and the game's memory in the SRAM
+// (vcart_sram). The SRAM is outside: the board's chip (c5g_top), or the C++
+// model of sim/core.
 `timescale 1ns / 1ps
 module console #(
-	parameter ROM_HEX   = "out/rom.hex",
-	parameter ROM_BYTES = 32768
+	parameter MENU_HEX = "menu.hex",
+	parameter FREQ     = 14_318_182
 ) (
 	input  logic        clk_sys,
 	input  logic        clk_vid,
 	input  logic        reset,
-	input  logic [18:0] rom_size,
-	input  logic [15:0] cart_flags,
-	input  logic  [7:0] cart_mapper,
-	input  logic  [7:0] cart_save,
-	input  logic  [7:0] cart_xm,
-	input  logic [31:0] cart_size,
-	input  logic        math_en,
-	input  logic        tia_mode,
 	input  logic  [5:0] joya, joyb,
 	input  logic        sw_reset, sw_select, sw_pause, sw_ldiff, sw_rdiff,
 	output logic  [7:0] red, green, blue, pix_index,
 	output logic        hsync, vsync, hblank, vblank, ce_pix, tia_en,
 	output logic [15:0] audio_l, audio_r,
-	output logic        loaded,
+	output logic        menu_mode,
+	// the game's cart settings (for the bench and the LEDs)
+	output logic [15:0] g_flags,
+	output logic  [7:0] g_mapper, g_save, g_xm,
+	output logic [31:0] g_size,
+	output logic        g_math,
 	output logic [17:0] SRAM_A,
 	input  logic [15:0] SRAM_D_in,
 	output logic [15:0] SRAM_D_out,
-	output logic        SRAM_D_oe, SRAM_CE_n, SRAM_OE_n, SRAM_WE_n, SRAM_LB_n, SRAM_UB_n
+	output logic        SRAM_D_oe, SRAM_CE_n, SRAM_OE_n, SRAM_WE_n, SRAM_LB_n, SRAM_UB_n,
+	output logic        sd_cs, sd_sck, sd_mosi,
+	input  logic        sd_miso
 );
 	logic [24:0] cart_addr;
 	logic        cart_read;
 	logic  [7:0] cart_data, cartram_wrdata, cartram_data;
+	logic  [7:0] g_cart_data, g_cartram_data, m_cart_data, m_cartram_data;
 	logic [17:0] cartram_addr;
 	logic        cartram_wr, cartram_rd;
-	logic        ld_we, ld_ack;
+	logic        ld_we, core_reset;
 	logic [18:0] ld_addr;
 	logic  [7:0] ld_data;
+	logic        ext_wr, ext_rd;
+	logic  [3:0] ext_addr;
+	logic  [7:0] ext_wdata, ext_rdata;
 
-	boot_loader #(.ROM_HEX(ROM_HEX), .ROM_BYTES(ROM_BYTES)) loader (
-		.clk(clk_vid), .rst(reset), .rom_size,
-		.ld_we, .ld_addr, .ld_data, .ld_ack, .done(loaded));
+	menu_cart #(.MENU_HEX(MENU_HEX), .FREQ(FREQ)) menu (
+		.clk(clk_sys), .rst(reset),
+		.menu_mode, .core_reset,
+		.cart_addr, .cart_data(m_cart_data),
+		.cartram_addr, .cartram_wr, .cartram_wrdata, .cartram_data(m_cartram_data),
+		.ext_wr, .ext_addr, .ext_wdata, .ext_rdata,
+		.g_flags, .g_mapper, .g_save, .g_xm, .g_size, .g_math,
+		.ld_we, .ld_addr, .ld_data,
+		.sd_cs, .sd_sck, .sd_mosi, .sd_miso);
 
 	vcart_sram vcart (
 		.clk_sys, .clk_vid,
-		.cart_addr, .cart_data,
-		.cartram_addr, .cartram_wr, .cartram_rd, .cartram_wrdata, .cartram_data,
-		.loading(~loaded), .ld_we, .ld_addr, .ld_data, .ld_ack,
+		.cart_addr, .cart_data(g_cart_data),
+		.cartram_addr, .cartram_wr(cartram_wr & ~menu_mode), .cartram_rd(cartram_rd & ~menu_mode),
+		.cartram_wrdata, .cartram_data(g_cartram_data),
+		.loading(menu_mode), .ld_we, .ld_addr, .ld_data,
 		.SRAM_A, .SRAM_D_in, .SRAM_D_out, .SRAM_D_oe,
 		.SRAM_CE_n, .SRAM_OE_n, .SRAM_WE_n, .SRAM_LB_n, .SRAM_UB_n);
 
+	assign cart_data    = menu_mode ? m_cart_data    : g_cart_data;
+	assign cartram_data = menu_mode ? m_cartram_data : g_cartram_data;
+
+	// The menu: a 32K linear cart with 16K of RAM at $4000 (flags bit 2)
 	core_wrap core (
-		.clk_sys, .clk_vid, .reset(reset | ~loaded),
-		.cart_flags, .cart_mapper, .cart_save, .cart_xm, .cart_size, .math_en, .tia_mode,
+		.clk_sys, .clk_vid, .reset(reset | core_reset), .loading(core_reset),
+		.cart_flags (menu_mode ? 16'h0004 : g_flags),
+		.cart_mapper(menu_mode ? 8'h00 : g_mapper),
+		.cart_save  (menu_mode ? 8'h00 : g_save),
+		.cart_xm    (menu_mode ? 8'h00 : g_xm),
+		.cart_size  (menu_mode ? 32'd32768 : g_size),
+		.math_en    (menu_mode ? 1'b0 : g_math),
+		.tia_mode   (1'b0),
 		.cart_addr, .cart_read, .cart_data,
 		.cartram_addr, .cartram_wr, .cartram_rd, .cartram_wrdata, .cartram_data,
 		.joya, .joyb, .sw_reset, .sw_select, .sw_pause, .sw_ldiff, .sw_rdiff,
 		.red, .green, .blue, .pix_index, .hsync, .vsync, .hblank, .vblank, .ce_pix, .tia_en,
-		.audio_l, .audio_r);
+		.audio_l, .audio_r,
+		.ext_en(menu_mode), .ext_wr, .ext_rd, .ext_addr, .ext_wdata, .ext_rdata);
 endmodule

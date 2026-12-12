@@ -13,8 +13,8 @@
 //   v3  write: WE high; read: data sampled (35 ns after the address went
 //       out) into cart_data or cartram_data, ready for the core at v4
 //
-// What the slot does, in this order: a loader write (loading, while the
-// core is held in reset); a cart RAM write or read (cartram_wr/rd); else a
+// What the slot does, in this order: a loader write (loading: the menu
+// runs from block RAM meanwhile, see menu_cart); a cart RAM write or read (cartram_wr/rd); else a
 // ROM read at cart_addr. ROM data is only refreshed on ROM slots and cart
 // RAM data only on RAM reads; tb_core compares the whole console with the
 // ideal one-cycle memory to show that this is invisible to the core.
@@ -41,13 +41,12 @@ module vcart_sram (
     input  wire [7:0]  cartram_wrdata,
     output reg  [7:0]  cartram_data,
 
-    // loader (clk_vid domain): a write is taken at the next slot; ld_ack
-    // pulses (one clk_vid) when it has been
+    // loader (clk_sys domain, like the core): while `loading`, the slot
+    // belongs to it: each clk_sys cycle with ld_we high is one write
     input  wire        loading,
     input  wire        ld_we,
     input  wire [18:0] ld_addr,     // byte address in the SRAM
     input  wire [7:0]  ld_data,
-    output reg         ld_ack,
 
     // SRAM pins (the data bus as in/out/enable; the top level makes the
     // tri-state pin)
@@ -87,7 +86,6 @@ module vcart_sram (
     end
 
     always @(posedge clk_vid) begin
-        ld_ack <= 1'b0;
         if (at_v1) begin
             reg [18:0] a;
             if (loading) begin
@@ -95,7 +93,6 @@ module vcart_sram (
                 op_wr  <= ld_we;
                 op_ram <= 1'b0;
                 wdata  <= ld_data;
-                ld_ack <= ld_we;
             end else if (cartram_wr || cartram_rd) begin
                 a      = RAM_BASE + {2'b00, cartram_addr[16:0]};
                 op_wr  <= cartram_wr;

@@ -48,3 +48,6 @@ sim/m2/obj_*/
 # Made by quartus/build.sh
 quartus/rom.hex
 quartus/rom_cfg.vh
+!menu/menu.bin
+menu/build/
+sim/core/out/
