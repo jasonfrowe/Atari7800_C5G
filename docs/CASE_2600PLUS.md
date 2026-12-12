@@ -5,7 +5,8 @@ case. These are the 2600+ board's features, from the user's caliper
 measurements and two photos of the board (front and back, with the features
 marked; the photos are not in the repository). The photos were straightened
 to the board's outline (202 x 57 mm) and every mark converted to
-millimetres; the two photos agree to about 1 mm. Positions from a photo are
+millimetres; the two photos agree to about 1 mm (both re-straightened 2026-12-12 from
+straight-line fits to the board edges). Positions from a photo are
 good to about +-0.5-1 mm: caliper anything that must meet the case (slot,
 DE-9 shells, switch knobs, holes) before the layout is final.
 
@@ -20,21 +21,22 @@ part centres (the centre of the pin field).
 
 * 201-202 mm x 57 mm (calipers). The cartridge pins (exactly 2.54 mm, checked
   against the TE connector) put it at 202.6 mm; 202 is used.
-* Notches in both short edges and in the front edge (see the photos); to be
-  drawn from the straightened photo in KiCad.
+* Notches: one in each short edge, y 20.2-29.0, 7.0 deep (the same both
+  sides); two in the front edge, x 44.0-56.3 and 146.8-159.3, ~6.4 deep.
+  pcb/console/import/console_outline_first_cut.dxf has this outline.
 
 ## Parts that meet the case
 
 | Part | x (mm) | y (mm) | |
 |---|---|---|---|
-| Cartridge connector (2 x 18, 2.54 mm pitch, rows 5.08 mm: the same as the TE 2-5530843-7) | 101.3 | 46.4 | 36 pins |
-| DE-9, left (player 1) | 40.6 | 18.3 | 9 pins |
-| DE-9, right (player 2) | 162.0 | 19.2 | 9 pins |
-| Difficulty switch, player 1 | 74.0 | 2.7 | slide switch |
-| Difficulty switch, player 2 | 129.2 | 3.1 | slide switch |
-| Aspect switch | 195.2 | 3.8 | slide switch |
-| FPC connector, 8 contacts: power + colour (from the case's top switches) | 19.7 | 25.3 | |
-| FPC connector, 6 contacts: select + reset | 182.6 | 28.0 | |
+| Cartridge connector (2 x 18, 2.54 mm pitch, rows 5.08 mm: the same as the TE 2-5530843-7) | 101.0 | 46.4 | 36 pins |
+| DE-9, left (player 1) | 40.4 | 19.0 | 9 pins |
+| DE-9, right (player 2) | 161.8 | 19.0 | 9 pins |
+| Difficulty switch, player 1 | 73.7 | 3.2 | slide switch |
+| Difficulty switch, player 2 | 128.9 | 3.2 | slide switch |
+| Aspect switch | 195.2 | 3.4 | slide switch |
+| FPC connector, 8 contacts: power + colour (from the case's top switches) | 19.3 | 26.5 | |
+| FPC connector, 6 contacts: select + reset | 182.2 | 26.9 | |
 
 * Cartridge: the connector stands on a separate ~10 mm spacer with 1/2"
   (~13 mm) tails; the top of the slot is ~23 mm above the board (D26).
@@ -81,20 +83,20 @@ part centres (the centre of the pin field).
 
 | x (mm) | y (mm) | Diameter | |
 |---|---|---|---|
-| 35.7 | 24.3 | ~4 mm | large (8 in all, around the DE-9s; ~4 mm from the front photo) |
-| 46.6 | 34.5 | ~4 mm | |
-| 53.6 | 27.2 | ~4 mm | |
-| 67.3 | 27.3 | ~4 mm | |
-| 135.5 | 27.8 | ~4 mm | |
-| 149.1 | 27.9 | ~4 mm | |
-| 156.3 | 35.1 | ~4 mm | |
-| 167.2 | 25.2 | ~4 mm | |
-| ~26.5 | 38.6 | ? | inside a silkscreen ring |
-| 188.4 | 39.6 | ? | inside a silkscreen ring |
-| 24.8 | 42.4 | ? | small |
-| 53.1 | 44.0 | 2.2-2.4 mm | screw, ~2 mm thread (M2 clearance) |
-| 150.0 | 44.6 | 2.2-2.4 mm | screw, ~2 mm thread (M2 clearance) |
-| 188.6 | 43.5 | ? | small |
+| 35.5 | 25.0 | ~4 mm | large (8 in all, around the DE-9s; ~4 mm from the front photo) |
+| 46.4 | 35.0 | ~4 mm | |
+| 53.4 | 27.8 | ~4 mm | |
+| 67.1 | 27.7 | ~4 mm | |
+| 135.2 | 27.7 | ~4 mm | |
+| 148.8 | 27.8 | ~4 mm | |
+| 155.9 | 34.9 | ~4 mm | |
+| 167.0 | 24.9 | ~4 mm | |
+| 24.7 | 39.2 | ? | inside a silkscreen ring |
+| 188.1 | 39.2 | ? | inside a silkscreen ring |
+| 24.7 | 43.0 | ? | small |
+| 52.9 | 44.3 | 2.2-2.4 mm | screw, ~2 mm thread (M2 clearance) |
+| 149.6 | 44.4 | 2.2-2.4 mm | screw, ~2 mm thread (M2 clearance) |
+| 188.3 | 43.0 | ? | small |
 
 ## Still to measure
 
