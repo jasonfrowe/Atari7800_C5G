@@ -40,8 +40,13 @@ part centres (the centre of the pin field).
   (~13 mm) tails; the top of the slot is ~23 mm above the board (D26).
 * DE-9s: right-angle, the shell ~2.85 mm past the board edge. The footprint
   comes from the datasheet; only the position from here.
-* Slide switches: body 10.75 x 6.1 mm, knob 4.5-5 mm out from the board;
-  their two mounting tabs are 10.9 mm apart. The aspect switch is the
+* Slide switches (silkscreen 1PA/1PB, 2PA/2PB, 4:3/16:9): DPDT, right
+  angle, no markings. Body 10.88 x 5.7 mm, travel 2.8 mm, knob 4.5-5 mm out
+  from the board. From the photo: 2 rows of 3 pins, 2.0 mm pitch, rows
+  2.0 mm apart, the near row ~2 mm from the edge, a mounting tab at each end
+  11.0 mm apart. Footprint pcb/lib/C5G.pretty/SW_Slide_DPDT_2600plus (1.0 mm
+  holes, 0.9 x 1.9 mm tab slots, so +-0.2 mm of photo error still fits);
+  test-fit a 1:1 print of it before ordering boards. The aspect switch is the
   2600+'s own 4:3/16:9 switch; on our console it can drive the same thing
   (SW6 on the C5G today) -- one more input for the controls chain (M4).
 * FPC connectors: 1.0 mm pitch flat flex cables with a locking lever, to
@@ -96,7 +101,7 @@ part centres (the centre of the pin field).
 * FPC connectors: the contact side (top or bottom contacts) of the 2600+
   board's own connectors, so ours take the cables the same way up.
 * The hole diameters still marked "?".
-* The slide switches' real footprint (pins and tabs).
+* Test-fit the slide switch on a 1:1 print of its footprint.
 * FFC connectors: bottom contact, as on the 2600+ board (the blue stiffener
   faces away from the PCB), so the Molex 200528 matches. Orientation: the
   2600+ main board's silkscreen has SEL under the left end of the 6-way

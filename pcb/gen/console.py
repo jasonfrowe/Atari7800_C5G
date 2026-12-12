@@ -34,9 +34,9 @@ def build(path):
     # ---- slide switches at the back edge: the 2600+'s own, moved over ----
     for n, v in (("LDIFF", "Difficulty P1 (closed = A)"), ("RDIFF", "Difficulty P2 (closed = A)"), ("ASPECT", "Aspect 4:3 / 16:9")):
         s.part(R("SW"), "Switch:SW_SPDT", v, (230 + 12 * ["LDIFF", "RDIFF", "ASPECT"].index(n)) * G, 30 * G,
-               {"2": n, "1": "GND", "3": None}, footprint="Button_Switch_THT:SW_Slide_SPDT_Angled_CK_OS102011MA1Q",
-               fields={"Note": "the slide switch from the 2600+ board (10.75 x 6.1 mm, knob 4.5-5 mm past the edge); "
-                               "stand-in footprint: draw the real one from the switch's pins"})
+               {"2": n, "1": "GND", "3": None}, footprint="C5G:SW_Slide_DPDT_2600plus",
+               fields={"Note": "the DPDT slide switch from the 2600+ board (10.88 x 5.7 mm, travel 2.8 mm, no markings); "
+                               "one pole used (pads 1-3, 2 = common), pads 4-6 free. Pin spacing from a photo: test-fit a 1:1 print"})
     # ---- 12 V: case barrel jack -> P-MOSFET switched by the case POWER switch -> C5G ----
     xh = "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical"
     C.header(s, R("J"), "12 V in (from the case's barrel jack)", 205 * G, 85 * G, {"1": "+12V_IN", "2": "GND"}, 2,

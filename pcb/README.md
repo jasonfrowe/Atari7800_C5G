@@ -54,7 +54,8 @@ for b in controls cart console; do
 done
 ```
 
-Uses the symbol libraries installed with KiCad 9/10 (`KICAD_SYMBOL_DIR`
+Project footprints (the 2600+ slide switch) are in `pcb/lib/C5G.pretty`; pcb/console's
+`fp-lib-table` points at it. Uses the symbol libraries installed with KiCad 9/10 (`KICAD_SYMBOL_DIR`
 overrides the path).
 
 The generator finishes each schematic with `kicad-cli sch upgrade`, so the files
