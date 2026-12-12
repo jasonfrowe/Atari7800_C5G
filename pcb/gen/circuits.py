@@ -69,6 +69,9 @@ SMD = {
     "fuse": ("Device:Polyfuse", "Fuse:Fuse_1812_4532Metric_Pad1.30x3.40mm_HandSolder", mpn("Littelfuse", "1812L050PR")),
     "de9": ("Connector:DE9_Pins", "Connector_Dsub:DSUB-9_Pins_Horizontal_P2.77x2.84mm_EdgePinOffset9.90mm_Housed_MountingHolesOffset11.32mm",
             mpn("Amphenol", "L717SDE09P1ACH") | {"Note": "DE-9 male, right angle. Position and footprint to be set against the 2600+ case and the connector's datasheet"}),
+    "de9_2600plus": ("Connector:DE9_Pins", "C5G:DE9_Male_RightAngle_2600plus",
+                     {"Note": "the 2600+ board's own joystick connector, moved over (it fits the case's openings); footprint pcb/lib/C5G.pretty"}),
+    "slot_fp": "C5G:Atari_Cart_Slot_2x18_P2.54mm_Row5.08mm",
     "jack": TH["jack"],
     "push": None, "slide": None,  # console switches come in on a header (the case's own switches)
 }
@@ -156,7 +159,7 @@ def controls(s, k, R, ox=0, oy=0, switches_on_board=True, spare3="SPARE3"):
         part(s, k, "r100", R("R"), "100", x0 + 51 * G, y0, {"1": "+3V3", "2": f"{port}_P7"})
         de9 = {"1": f"{port}_UP", "2": f"{port}_DOWN", "3": f"{port}_LEFT", "4": f"{port}_RIGHT",
                "5": f"{port}_P5", "6": f"{port}_P6", "7": f"{port}_P7", "8": "GND", "9": f"{port}_P9"}
-        part(s, k, "de9", R("J"), f"Joystick {port} (DE-9 male)", x0 + 62 * G, y0, de9)
+        part(s, k, "de9_2600plus" if "de9_2600plus" in k else "de9", R("J"), f"Joystick {port} (DE-9 male)", x0 + 62 * G, y0, de9)
 
     # ---- console switches ----
     if switches_on_board:
@@ -231,7 +234,7 @@ def cart(s, k, R, ox=0, oy=0):
         conn[str(2 * c - 1 if n <= 16 else 2 * c)] = net
     assert all(conn[p] is None for p in ("5", "6", "31", "32")) and sum(v is not None for v in conn.values()) == 32
     s.part(R("J"), "Connector_Generic:Conn_02x18_Odd_Even", "7800 cartridge slot (TE 2-5530843-7)", X(135), Y(40), conn,
-           footprint="Connector_PinHeader_2.54mm:PinHeader_2x18_P2.54mm_Vertical",
+           footprint=k.get("slot_fp", "Connector_PinHeader_2.54mm:PinHeader_2x18_P2.54mm_Vertical"),
            fields=mpn("TE Connectivity", "2-5530843-7") | {"OnHand": "yes",
                   "Note": "36-position card edge, 0.100 in; odd row = Atari pins 1-16 (R/W end at pin 1), even row = 17-32; 5/6 and 31/32 are the slot's gaps. Footprint is a stand-in. Mark which side the cartridge label faces"})
     # slot supply

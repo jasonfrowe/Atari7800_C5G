@@ -36,10 +36,9 @@ console,2,Q1 Q2,MMBT3906,onsemi,MMBT3906LT1G,863-MMBT3906LT1G
 console,2,R43 R49,47 1/2W,Yageo,RC2010JK-0747RL,603-RC2010JK-0747RL
 console,4,R44 R45 R50 R51,470k,Yageo,RC0805JR-07470KL,603-RC0805JR-07470KL
 console,2,R46 R52,100,Yageo,RC0805JR-07100RL,603-RC0805JR-07100RL
-console,2,J2 J3,Joystick A (DE-9 male) / Joystick B (DE-9 male),Amphenol,L717SDE09P1ACH,523-L717SDE09P1ACH
+console,5,J2 J3 SW1 SW2 SW3,Joystick A (DE-9 male) / Joystick B (DE-9 male) / Difficulty P1 (closed = A) / Difficulty P2 (closed = A) / Aspect 4:3 / 16:9,,,
 console,1,J4,Case POWER + COLOUR (8-way FFC),Molex,2005280080,538-200528-0080
 console,1,J5,Case SELECT + RESET (6-way FFC),Molex,2005280060,538-200528-0060
-console,3,SW1 SW2 SW3,Difficulty P1 (closed = A) / Difficulty P2 (closed = A) / Aspect 4:3 / 16:9,,,
 console,2,J6 J7,12 V in (from the case's barrel jack) / 12 V out (to the C5G's power jack),JST,B2B-XH-A(LF)(SN),306-B2BXHALFSNP
 console,1,Q3,DMP3099L,Diodes Inc.,DMP3099L-7,621-DMP3099L-7
 console,2,R57 R58,100k,Yageo,RC0805JR-07100KL,603-RC0805JR-07100KL

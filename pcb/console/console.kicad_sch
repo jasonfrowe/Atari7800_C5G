@@ -18754,7 +18754,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_2x18_P2.54mm_Vertical"
+		(property "Footprint" "C5G:Atari_Cart_Slot_2x18_P2.54mm_Row5.08mm"
 			(at 421.64 457.2 0)
 			(hide yes)
 			(show_name no)
@@ -33770,7 +33770,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_Dsub:DSUB-9_Pins_Horizontal_P2.77x2.84mm_EdgePinOffset9.90mm_Housed_MountingHolesOffset11.32mm"
+		(property "Footprint" "C5G:DE9_Male_RightAngle_2600plus"
 			(at 414.02 238.76 0)
 			(hide yes)
 			(show_name no)
@@ -33804,43 +33804,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Amphenol"
-			(at 414.02 238.76 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "L717SDE09P1ACH"
-			(at 414.02 238.76 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Mouser" "523-L717SDE09P1ACH"
-			(at 414.02 238.76 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Note" "DE-9 male, right angle. Position and footprint to be set against the 2600+ case and the connector's datasheet"
+		(property "Note" "the 2600+ board's own joystick connector, moved over (it fits the case's openings); footprint pcb/lib/C5G.pretty"
 			(at 414.02 238.76 0)
 			(hide yes)
 			(show_name no)
@@ -34397,7 +34361,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_Dsub:DSUB-9_Pins_Horizontal_P2.77x2.84mm_EdgePinOffset9.90mm_Housed_MountingHolesOffset11.32mm"
+		(property "Footprint" "C5G:DE9_Male_RightAngle_2600plus"
 			(at 223.52 238.76 0)
 			(hide yes)
 			(show_name no)
@@ -34431,43 +34395,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Amphenol"
-			(at 223.52 238.76 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "MPN" "L717SDE09P1ACH"
-			(at 223.52 238.76 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Mouser" "523-L717SDE09P1ACH"
-			(at 223.52 238.76 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Note" "DE-9 male, right angle. Position and footprint to be set against the 2600+ case and the connector's datasheet"
+		(property "Note" "the 2600+ board's own joystick connector, moved over (it fits the case's openings); footprint pcb/lib/C5G.pretty"
 			(at 223.52 238.76 0)
 			(hide yes)
 			(show_name no)
