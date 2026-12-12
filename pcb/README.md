@@ -47,5 +47,9 @@ overrides the path).
     keep the cartridge ribbon short.
 - Substitute symbols, same pinout: 74HC245 for the 74LVC245A, 74LVC125 for
   the 74LV125A. The real part is in each symbol's MPN field.
-- To check against the datasheets before ordering: the EDAC 305-032-520-202 slot (tail row spacing, contact numbering --
-  numbering (J2 uses Atari's 1-32 numbering), and the RXEF050 polyfuse lead spacing.
+- To check against the datasheets before ordering: the EDAC 305-032-520-202 slot
+  (tail row spacing for perfboard; contact numbering, as J2 uses Atari's 1-32)
+  and the RXEF050 polyfuse lead spacing. The DE-9s are solder-bucket parts wired
+  from a panel, so their footprint is a stand-in.
+- Order list: `python3 bom.py` writes docs/bom_mouser.csv from both schematics
+  (Mouser numbers are in `parts.py`).
