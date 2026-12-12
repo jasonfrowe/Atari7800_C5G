@@ -44,3 +44,26 @@ LEDR8 HPD, LEDR9 I2C error. LEDG as in milestone 1.
   POKEY, 40-300 frames each).
 * `sim/m2`: the frame buffer, every pixel of two 720p frames; the audio
   bridge (DC, level, frequency, no torn samples across the clock crossing).
+
+## Results
+
+**2026-12-11, build 4462559**, loaded over JTAG from peel; HDMI into the USB
+capture device, line out into the Sound Blaster GC7.
+
+| ROM | Build | Result |
+|---|---|---|
+| mathtest (built in by default) | 4,648 ALMs, 221 M10K, timing clean | green screen |
+| Bomberman 7800 v1.0 (128K, POKEY) | 4,451 ALMs, timing clean | title screen as in simulation; music at -16 dB RMS, peak -3.4 dB |
+| Cosmic Arc II (144K, v4 header, math unit, SaveKey flag) | 5,152 ALMs, 77% block RAM (the ROM is in the bitstream), timing clean | title screen correct; music "sounds good" (the game's author); "NO SAVEKEY" as expected (no SaveKey yet) |
+
+The size of each build depends on the ROM: its header fields are constants
+until milestone 3, so Quartus removes whatever the header turns off (POKEY,
+YM2151, 2600 logic).
+
+Seen in the Cosmic Arc II recording: the left channel reached full scale 20
+times in 6 s (one run of 3 samples). Either the GC7's input level or no
+headroom in the core-to-I2S path; not heard as a problem. If it is, the
+bridge can take 6 dB off.
+
+Not yet checked on the board: the board controls in a game, and whether the
+music slowdowns heard on MiSTer during screen changes happen here too.
