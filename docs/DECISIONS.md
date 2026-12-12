@@ -217,3 +217,15 @@ L = 3/4 L + 1/4 R and the other way round (parameter STEREO_MIX, eighths:
 unchanged. Cosmic Arc II in simulation: L/R correlation 0.12 -> 0.69, mean
 |L-R| halved (sim/core `make blend`). The user prefers some separation, not
 mono; 2 was heard on the board (Cosmic Arc II, HDMI) and kept. LEDG4 needs nothing: with RN33 gone its pin drives no load.
+
+## 2026-12-12 (2600+ measurements)
+
+**D26. The console board reuses the 2600+'s own cartridge slot.** The
+2600+ slot connector has 1/2" (~13 mm) tails and stands on a separate
+~10 mm spacer; its top is ~23 mm above the board, which is what the case's
+slot door and guide expect. It already has the full 7800 contact set. Our
+TE 2-5530843-7 has 5 mm tails and would sit far too low, so on the console
+board (pcb/console) the slot is the connector taken from the 2600+ with its
+spacer (or a printed copy of the spacer); the footprint follows that
+connector once measured (pitch, row spacing, pin size, pegs, position on the
+2600+ board). The TE part stays on the through-hole bench boards.
