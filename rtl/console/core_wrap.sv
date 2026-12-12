@@ -189,6 +189,10 @@ module core_wrap #(
 	// the stereo blend (unsigned samples, as the core gives them)
 	wire [19:0] mix_l = (20'(8 - STEREO_MIX) * core_l) + (20'(STEREO_MIX) * core_r);
 	wire [19:0] mix_r = (20'(8 - STEREO_MIX) * core_r) + (20'(STEREO_MIX) * core_l);
-	assign audio_l = mix_l[18:3];
-	assign audio_r = mix_r[18:3];
+	// registered: the core's audio is a long chain of adders after its reset
+	// (and the line-out filter follows), so the blend gets its own clock
+	always_ff @(posedge clk_sys) begin
+		audio_l <= mix_l[18:3];
+		audio_r <= mix_r[18:3];
+	end
 endmodule
