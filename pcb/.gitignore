@@ -6,3 +6,4 @@ fp-info-cache
 __pycache__/
 capability_mode.json
 erc.rpt
+.history/
