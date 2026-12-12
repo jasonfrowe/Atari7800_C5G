@@ -123,7 +123,20 @@ int main(int argc, char **argv) {
             if (was_menu) {
                 launch_vid = vid;
                 printf("launch after %d menu frames (%.2f s); %ld SD block reads\n", menu_frames, vid / 57.272727e6, sd.reads);
-                if (!file.empty()) {
+                bool is78 = file.size() > 128 && memcmp(&file[1], "ATARI7800", 9) == 0;
+                if (!file.empty() && !is78) {
+                    // a 2600 image: the whole file at SRAM 0, 2600 mode, size = file size
+                    int bad = 0;
+                    for (uint32_t i = 0; i < file.size(); i++) {
+                        uint8_t got = (i & 1) ? sram[i >> 1] >> 8 : sram[i >> 1] & 0xFF;
+                        if (got != file[i] && bad++ < 5) printf("FAIL: SRAM %05X = %02X, file %02X\n", i, got, file[i]);
+                    }
+                    bool cfg_ok = d->g_tia && d->g_size == file.size() && d->g_flags == 0 && !d->g_math;
+                    printf("%s: 2600 image, %zu bytes in the SRAM (%d wrong); tia %d size %u\n",
+                           (bad || !cfg_ok) ? "FAIL" : "ok", file.size(), bad, d->g_tia, d->g_size);
+                    if (bad || !cfg_ok) fails++;
+                }
+                if (!file.empty() && is78) {
                     const uint8_t *h = file.data();
                     uint32_t romlen = file.size() - 128;
                     uint32_t hs = (uint32_t)h[49] << 24 | h[50] << 16 | h[51] << 8 | h[52];
@@ -137,7 +150,7 @@ int main(int argc, char **argv) {
                     uint32_t wf = h[53] << 8 | h[54];
                     bool wm = h[59] == 'A' && h[60] == 'C' && h[61] == 'M';
                     uint32_t wmap = h[0] >= 4 ? h[64] : 0;
-                    bool cfg_ok = d->g_size == want_size && d->g_flags == wf && d->g_save == h[58] &&
+                    bool cfg_ok = !d->g_tia && d->g_size == want_size && d->g_flags == wf && d->g_save == h[58] &&
                                   d->g_math == wm && d->g_xm == h[63] && d->g_mapper == wmap;
                     printf("%s: ROM %u bytes in the SRAM (%d wrong); settings size %u flags %04X save %d math %d xm %02X mapper %d\n",
                            (bad || !cfg_ok) ? "FAIL" : "ok", romlen, bad, d->g_size, d->g_flags, d->g_save, d->g_math, d->g_xm, d->g_mapper);

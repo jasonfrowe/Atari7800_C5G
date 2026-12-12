@@ -3,10 +3,13 @@
 // 224 visible lines of 263), read at 1280x720p60 (74.25 MHz). Every
 // active output pixel of a whole frame is checked: NWARM[index(X/4, Y/3-8)],
 // black above and below the 224 lines.
+// Argument "tia": 2600 mode -- 160 pixels a line (one every 4 clocks), 239
+// lines, each pixel twice as wide, from the top: NWARM[index(X/8, Y/3)].
 #include "Vframebuffer.h"
 #include "verilated.h"
 #include <cstdio>
 #include <cstdint>
+#include <string>
 
 static uint32_t pal[256];
 static uint8_t idx(int x, int y) { return (uint8_t)(x * 7 + y * 13 + 1); }
@@ -18,6 +21,8 @@ int main(int argc, char **argv) {
     for (int i = 0; i < 256; i++) if (fscanf(f, "%x", &pal[i]) != 1) return 2;
     fclose(f);
 
+    bool tia = argc > 1 && std::string(argv[1]) == "tia";
+    const int PW = tia ? 160 : 320, PCLK = tia ? 4 : 2, NL = tia ? 239 : 224, TOPL = tia ? 0 : 8;
     Vframebuffer *d = new Vframebuffer;
     const double TS = 1e6 / 14.318182, TV = 1e6 / 74.25;   // periods in ps
     double ts = 0, tv = 0;
@@ -33,10 +38,11 @@ int main(int argc, char **argv) {
             d->clk_sys = 1; d->eval();
             // the core's outputs change after its clock edge
             long line = (sys / 908) % 263, c = sys % 908;
-            d->vblank = !(line >= 20 && line < 20 + 224);
-            d->hblank = !(c >= 200 && c < 200 + 640);
-            d->ce_pix = (c % 2) == 0;
-            d->pix_index = (!d->hblank && !d->vblank) ? idx((c - 200) / 2, line - 20) : 0x55;
+            d->vblank = !(line >= 20 && line < 20 + NL);
+            d->hblank = !(c >= 200 && c < 200 + PW * PCLK);
+            d->ce_pix = (c % PCLK) == 0;
+            d->tia = tia;
+            d->pix_index = (!d->hblank && !d->vblank) ? idx((c - 200) / PCLK, line - 20) : 0x55;
             d->eval();
             d->clk_sys = 0; d->eval();
             sys++; ts += TS;
@@ -48,8 +54,9 @@ int main(int argc, char **argv) {
             if (sys > 2L * 263 * 908 + 1000) {
                 if (d->vs && !pvs) { if (started) frames_read++; started = true; X = 0; Y = 0; }
                 if (started && d->de) {
-                    int by = Y / 3 - 8;
-                    uint32_t want = (by >= 0 && by < 224) ? pal[idx(X / 4, by)] : pal[0];
+                    int by = Y / 3 - TOPL;
+                    int bx = tia ? X / 8 : X / 4;
+                    uint32_t want = (by >= 0 && by < NL) ? pal[idx(bx, by)] : pal[0];
                     if (d->rgb != want && fails++ < 8)
                         printf("FAIL: %d,%d: %06X, expected %06X\n", X, Y, d->rgb, want);
                     checked++;
@@ -62,6 +69,6 @@ int main(int argc, char **argv) {
             tv += TV;
         }
     }
-    printf("%s: framebuffer, %ld pixels over %d frames (%d failures)\n", fails ? "FAIL" : "PASS", checked, frames_read, fails);
+    printf("%s: framebuffer%s, %ld pixels over %d frames (%d failures)\n", fails ? "FAIL" : "PASS", tia ? " (2600 mode)" : "", checked, frames_read, fails);
     return fails ? 1 : 0;
 }

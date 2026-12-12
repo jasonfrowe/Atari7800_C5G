@@ -21,6 +21,10 @@ module core_wrap (
 	input  logic [31:0] cart_size,
 	input  logic        math_en,
 	input  logic        tia_mode,
+	// 2600 bank switching, from detect2600 (console.sv)
+	input  logic  [5:0] force_bs,
+	input  logic        sc,
+	input  logic  [2:0] mapper_revision,
 
 	// ROM
 	output logic [24:0] cart_addr,
@@ -131,10 +135,10 @@ module core_wrap (
 		.ddram_dout_ready(1'b0), .ddram_rd, .ddram_din, .ddram_be, .ddram_we,
 		.idump, .i_out(iout), .ilatch, .tia_stab(1'b0), .tia_f1, .tia_pal, .tia_en,
 		.PAin, .PBin, .PAout, .PBout, .PAread,
-		.force_bs(6'd0), .mapper_revision(3'd0), .cdf_ldx(1'b0), .cdf_ldy(1'b0),
+		.force_bs, .mapper_revision, .cdf_ldx(1'b0), .cdf_ldy(1'b0),
 		.cdf_fetch_offset_enable(1'b0), .cdf_fetch_offset(8'd0), .cdfj_entry(32'd0),
 		.cdfj_stack(32'd0), .arm_audio_size_addr(16'd0),
-		.sc(1'b0), .clearval(8'h00), .random(8'h00), .tape_in(2'b00), .fix_sc_cs(1'b0),
+		.sc, .clearval(8'h00), .random(8'h00), .tape_in(2'b00), .fix_sc_cs(1'b0),
 		.tia_hsync, .comp, .comp_tog, .comp_maria,
 		.use_stereo(1'b0), .ps2_key(11'd0), .pokey_irq(1'b0),
 		.minnie_en(1'b0), .minnie_alt(1'b0), .decomb(1'b0), .mapper(6'd0),

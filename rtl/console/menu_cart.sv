@@ -18,12 +18,18 @@
 //                          6 clear the counts
 //                          7 High Score Cart block (accepted, not used yet)
 //                        LBA += 1 after each good read.
-//             $1-$4  LBA (little endian)   $5-$7  LDPTR   $8-$F ignored
+//             $1-$4  LBA (little endian)   $5-$7  LDPTR
+//             $8     $26: the file being loaded is a 2600 image (C5G menu;
+//                    cleared by command 6)          $9-$F ignored
 //       read  $0  status: 7 busy, 6 card ready, 5 block-addressed card,
 //                 4 write failures (never), 3-0 SD error
 //             $1  $A7   $2  version   $8-$B  LBA   $C-$E  LDPTR
 //   * the SRAM is free (the core runs from block RAM), so the loader writes
 //     the game there through vcart_sram's load port, one byte per clk_sys.
+//
+// 2600 images (no header) are loaded whole with command 3; the bytes also
+// go to the core's 2600 bank-switch detector (det_*, detect2600 in
+// console.sv), started by command 6 and ended at the launch.
 //
 // Launch (5): the game's cart RAM area in the SRAM is cleared, the cart
 // settings are taken from the kept header (as the MiSTer wrapper reads
@@ -70,6 +76,15 @@ module menu_cart #(
     output reg  [7:0]  g_xm,
     output reg  [31:0] g_size,
     output reg         g_math,
+    output reg         g_tia,                   // a 2600 game: the core starts in 2600 mode
+
+    // the loaded bytes, for detect2600
+    output reg         det_start,
+    output reg         det_valid,
+    output reg  [18:0] det_addr,
+    output reg  [7:0]  det_data,
+    output reg         det_end,
+    output wire [31:0] det_size,                // bytes loaded so far (detect2600 reads it at det_end)
 
     // SRAM load port (vcart_sram; one write per clk_sys while ld_we)
     output reg         ld_we,
@@ -136,8 +151,10 @@ module menu_cart #(
     reg         clearing;
     reg  [16:0] clr;
     reg  [12:0] rcnt;
+    reg         is2600;
 
     wire busy = run || clearing || sd_busy;
+    assign det_size = {13'd0, loaded};
 
     always @(posedge clk) begin
         case (ext_addr)
@@ -165,7 +182,11 @@ module menu_cart #(
         sd_rd   <= 1'b0;
         buf_we  <= 1'b0;
         ld_we   <= 1'b0;
+        det_start <= 1'b0;
+        det_valid <= 1'b0;
+        det_end   <= 1'b0;
         if (rst) begin
+            is2600 <= 1'b0; g_tia <= 1'b0;
             menu_mode  <= 1'b1;
             core_reset <= 1'b1;
             rcnt       <= RESET_CLKS[12:0];
@@ -187,8 +208,8 @@ module menu_cart #(
                         case (ext_wdata[2:0])
                             3'd1: begin sd_init <= 1'b1; run <= 1'b1; go <= 1'b1; end
                             3'd2, 3'd3, 3'd4: begin sd_rd <= 1'b1; run <= 1'b1; go <= 1'b1; bcount <= 9'd0; end
-                            3'd5: begin clearing <= 1'b1; clr <= 17'd0; end
-                            3'd6: loaded <= 19'd0;
+                            3'd5: begin clearing <= 1'b1; clr <= 17'd0; det_end <= 1'b1; end
+                            3'd6: begin loaded <= 19'd0; is2600 <= 1'b0; det_start <= 1'b1; end
                             default: ;
                         endcase
                     end
@@ -199,6 +220,7 @@ module menu_cart #(
                     4'h5: ldptr[7:0]   <= ext_wdata;
                     4'h6: ldptr[15:8]  <= ext_wdata;
                     4'h7: ldptr[18:16] <= ext_wdata[2:0];
+                    4'h8: is2600 <= (ext_wdata == 8'h26);
                     default: ;
                 endcase
             end
@@ -209,11 +231,13 @@ module menu_cart #(
                 case (cmd)
                     3'd2: begin buf_we <= 1'b1; buf_addr <= bcount; buf_data <= sd_bd; end
                     3'd3: begin ld_we <= 1'b1; ld_addr <= ldptr; ld_data <= sd_bd;
+                                det_valid <= 1'b1; det_addr <= ldptr; det_data <= sd_bd;
                                 ldptr <= ldptr + 1'd1; loaded <= loaded + 1'd1; end
                     3'd4: if (bcount < 9'd128) begin
                               if (bcount <= 9'd64) hdr[bcount[6:0]] <= sd_bd;
                           end else begin
                               ld_we <= 1'b1; ld_addr <= ldptr; ld_data <= sd_bd;
+                              det_valid <= 1'b1; det_addr <= ldptr; det_data <= sd_bd;
                               ldptr <= ldptr + 1'd1; loaded <= loaded + 1'd1;
                           end
                     default: ;
@@ -241,12 +265,18 @@ module menu_cart #(
                     menu_mode <= 1'b0;
                     rcnt      <= RESET_CLKS[12:0];
                     core_reset <= 1'b1;
-                    g_flags  <= {hdr[53], hdr[54]};
-                    g_save   <= hdr[58];
-                    g_math   <= (hdr[59] == "A") && (hdr[60] == "C") && (hdr[61] == "M");
-                    g_xm     <= hdr[63];
-                    g_mapper <= h_v4 ? hdr[64] : 8'd0;
-                    g_size   <= (h_size != 32'd0 && h_size < {13'd0, loaded}) ? h_size : {13'd0, loaded};
+                    g_tia    <= is2600;
+                    if (is2600) begin
+                        g_flags <= 16'd0; g_save <= 8'd0; g_math <= 1'b0; g_xm <= 8'd0; g_mapper <= 8'd0;
+                        g_size  <= {13'd0, loaded};
+                    end else begin
+                        g_flags  <= {hdr[53], hdr[54]};
+                        g_save   <= hdr[58];
+                        g_math   <= (hdr[59] == "A") && (hdr[60] == "C") && (hdr[61] == "M");
+                        g_xm     <= hdr[63];
+                        g_mapper <= h_v4 ? hdr[64] : 8'd0;
+                        g_size   <= (h_size != 32'd0 && h_size < {13'd0, loaded}) ? h_size : {13'd0, loaded};
+                    end
                 end
             end
         end

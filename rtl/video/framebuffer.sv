@@ -4,7 +4,9 @@
 // Write side (clk_sys): the core's palette index (pix_index) for each
 // visible pixel (ce_pix, outside HBlank and VBlank). Up to 320 pixels a line
 // and 240 lines are kept; the picture is placed TOP lines down (the core
-// shows 224 lines without overscan, so 8 centres it in 240).
+// shows 224 lines without overscan, so 8 centres it in 240). In 2600 mode
+// (tia) the TIA's 160-pixel lines are written twice as wide, and from the
+// top: a 2600 game uses up to about 240 lines.
 //
 // Read side (clk_video, 74.25 MHz): every buffer pixel is 4 x 3 screen
 // pixels, so 320 x 240 fills 1280 x 720 exactly. Index -> RGB through the
@@ -31,6 +33,7 @@ module framebuffer #(
     input  wire        hblank,
     input  wire        vblank,
     input  wire [7:0]  pix_index,
+    input  wire        tia,
 
     // read side
     input  wire        clk_video,
@@ -55,11 +58,17 @@ module framebuffer #(
     reg [7:0]  wy;                  // line in the picture
     reg [16:0] wline;               // wy * 320
     reg        in_line, hb_d;
+    reg        second;              // 2600: the pixel's second copy goes in next clock
+    reg [16:0] second_a;
+    reg [7:0]  second_d;
+    wire [7:0] top = tia ? 8'd0 : TOP[7:0];
     always @(posedge clk_sys) begin
         hb_d <= hblank;
+        second <= 1'b0;
+        if (second) fb[second_a] <= second_d;
         if (vblank) begin
             wy    <= 8'd0;
-            wline <= TOP * W;
+            wline <= {9'd0, top} * W;
             wx    <= 9'd0;
             in_line <= 1'b0;
         end else begin
@@ -71,8 +80,16 @@ module framebuffer #(
             if (hblank) wx <= 9'd0;
             if (ce_pix && !hblank) begin
                 in_line <= 1'b1;
-                if (wx < W && wy < H - TOP)
+                if (tia) begin
+                    if (wx < W / 2 && {1'b0, wy} < H - top) begin
+                        fb[wline + {7'd0, wx, 1'b0}] <= pix_index;
+                        second   <= 1'b1;
+                        second_a <= wline + {7'd0, wx, 1'b1};
+                        second_d <= pix_index;
+                    end
+                end else if (wx < W && {1'b0, wy} < H - top) begin
                     fb[wline + {8'd0, wx}] <= pix_index;
+                end
                 wx <= wx + 1'd1;
             end
         end

@@ -22,6 +22,7 @@ module console #(
 	output logic  [7:0] g_mapper, g_save, g_xm,
 	output logic [31:0] g_size,
 	output logic        g_math,
+	output logic        g_tia,
 	output logic [17:0] SRAM_A,
 	input  logic [15:0] SRAM_D_in,
 	output logic [15:0] SRAM_D_out,
@@ -39,6 +40,19 @@ module console #(
 	logic [18:0] ld_addr;
 	logic  [7:0] ld_data;
 	logic        ext_wr, ext_rd;
+	logic        det_start, det_valid, det_end;
+	logic [31:0] det_size;
+	logic [18:0] det_addr;
+	logic  [7:0] det_data;
+	logic  [5:0] force_bs;
+	logic        sc;
+	logic  [2:0] mapper_revision;
+	/* verilator lint_off UNUSEDSIGNAL */
+	logic        cdf_ldx, cdf_ldy, cdf_fetch_offset_enable;
+	logic  [7:0] cdf_fetch_offset;
+	logic [31:0] cdfj_entry, cdfj_stack;
+	logic [15:0] arm_audio_size_addr;
+	/* verilator lint_on UNUSEDSIGNAL */
 	logic  [3:0] ext_addr;
 	logic  [7:0] ext_wdata, ext_rdata;
 
@@ -48,7 +62,8 @@ module console #(
 		.cart_addr, .cart_data(m_cart_data),
 		.cartram_addr, .cartram_wr, .cartram_wrdata, .cartram_data(m_cartram_data),
 		.ext_wr, .ext_addr, .ext_wdata, .ext_rdata,
-		.g_flags, .g_mapper, .g_save, .g_xm, .g_size, .g_math,
+		.g_flags, .g_mapper, .g_save, .g_xm, .g_size, .g_math, .g_tia,
+		.det_start, .det_valid, .det_addr, .det_data, .det_end, .det_size,
 		.ld_we, .ld_addr, .ld_data,
 		.sd_cs, .sd_sck, .sd_mosi, .sd_miso);
 
@@ -60,6 +75,14 @@ module console #(
 		.loading(menu_mode), .ld_we, .ld_addr, .ld_data,
 		.SRAM_A, .SRAM_D_in, .SRAM_D_out, .SRAM_D_oe,
 		.SRAM_CE_n, .SRAM_OE_n, .SRAM_WE_n, .SRAM_LB_n, .SRAM_UB_n);
+
+	// the 2600 bank-switch detector, fed the bytes as they are loaded (as the
+	// MiSTer wrapper feeds it the download)
+	detect2600 detect (
+		.clk(clk_sys), .load_start(det_start), .load_addr({6'd0, det_addr}), .load_valid(det_valid),
+		.load_end(det_end), .cart_size(det_size), .data(det_data),
+		.force_bs, .sc, .mapper_revision, .cdf_ldx, .cdf_ldy, .cdf_fetch_offset_enable,
+		.cdf_fetch_offset, .cdfj_entry, .cdfj_stack, .arm_audio_size_addr);
 
 	assign cart_data    = menu_mode ? m_cart_data    : g_cart_data;
 	assign cartram_data = menu_mode ? m_cartram_data : g_cartram_data;
@@ -73,7 +96,8 @@ module console #(
 		.cart_xm    (menu_mode ? 8'h00 : g_xm),
 		.cart_size  (menu_mode ? 32'd32768 : g_size),
 		.math_en    (menu_mode ? 1'b0 : g_math),
-		.tia_mode   (1'b0),
+		.tia_mode   (menu_mode ? 1'b0 : g_tia),
+		.force_bs, .sc, .mapper_revision,
 		.cart_addr, .cart_read, .cart_data,
 		.cartram_addr, .cartram_wr, .cartram_rd, .cartram_wrdata, .cartram_data,
 		.joya, .joyb, .sw_reset, .sw_select, .sw_pause, .sw_ldiff, .sw_rdiff,

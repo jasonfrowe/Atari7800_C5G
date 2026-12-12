@@ -1042,6 +1042,11 @@ ac_scan4
     lda #1
     bne ac_scan6
 ac_scan5
+ ifconst C5G
+    jsr ac_c5gext           ; A78 -> 2, A26 / BIN -> 3 (2600), else 0
+    beq ac_scan2
+    bne ac_scan6
+ else
     lda ac_dirent+8
     cmp #"A"
     bne ac_scan2
@@ -1052,6 +1057,7 @@ ac_scan5
     cmp #"8"
     bne ac_scan2
     lda #2
+ endif
 ac_scan6
     sta ac_kcls
     ldx ac_nent
@@ -1098,7 +1104,11 @@ ac_scan9
     sta ac_n
     lda ac_kcls
     cmp #2
+ ifconst C5G
+    bcc ac_scan10           ; (2600 games, class 3, lose ".a26" / ".bin")
+ else
     bne ac_scan10
+ endif
     lda ac_n
     cmp #5
     bcc ac_scan10
@@ -1643,6 +1653,12 @@ ac_info
     sta ac_sel
     tax
     lda ac_ef,x
+ ifconst C5G
+    cmp #3
+    bne ac_info0
+    jmp ac_c5ginfo26
+ac_info0
+ endif
     cmp #2
     beq ac_info1
     rts
@@ -1787,6 +1803,13 @@ ac_load
     lda ac_ord,x
     sta ac_sel
     tax
+ ifconst C5G
+    lda ac_ef,x
+    cmp #3
+    bne ac_load0
+    jmp ac_c5gload26
+ac_load0
+ endif
     jsr ac_hdr
     beq ac_load1
     rts
@@ -2324,5 +2347,120 @@ ac_c5gmap3
     rts
 ac_c5gmap2
     lda #0
+    rts
+
+; ---------------------------------------------------------------------------
+; ac_c5gext: the extension of ac_dirent's 8.3 name -> A = 2 (A78), 3 (A26,
+; BIN: a 2600 image), 0 (not a game); Z set for 0
+; ---------------------------------------------------------------------------
+ac_c5gext
+    lda ac_dirent+8
+    cmp #"A"
+    bne ac_c5gext3
+    lda ac_dirent+9
+    cmp #"7"
+    bne ac_c5gext1
+    lda ac_dirent+10
+    cmp #"8"
+    bne ac_c5gext0
+    lda #2
+    rts
+ac_c5gext1
+    cmp #"2"
+    bne ac_c5gext0
+    lda ac_dirent+10
+    cmp #"6"
+    bne ac_c5gext0
+    lda #3
+    rts
+ac_c5gext3
+    cmp #"B"
+    bne ac_c5gext0
+    lda ac_dirent+9
+    cmp #"I"
+    bne ac_c5gext0
+    lda ac_dirent+10
+    cmp #"N"
+    bne ac_c5gext0
+    lda #3
+    rts
+ac_c5gext0
+    lda #0
+    rts
+
+; ---------------------------------------------------------------------------
+; ac_c5ginfo26: the two info lines for a 2600 image (no header to read)
+; ---------------------------------------------------------------------------
+ac_c5gistr
+    .byte "ATARI 2600 GAME",0
+ac_c5ginfo26
+    ldy #0
+ac_c5gi1
+    lda ac_c5gistr,y
+    beq ac_c5gi2
+    sta AC_INFO,y
+    iny
+    bne ac_c5gi1
+ac_c5gi2
+    rts
+
+; ---------------------------------------------------------------------------
+; ac_c5gload26: load 2600 image ac_sel whole at SRAM 0 and tell the cart it
+; is a 2600 game (register $8 = $26). A = 0 when all is well.
+; ---------------------------------------------------------------------------
+ac_c5gload26
+    ldx ac_sel
+    lda ac_es3,x            ; 384K at most
+    bne ac_c5gl9
+    lda ac_es2,x
+    cmp #$06
+    bcs ac_c5gl9
+    sta ac_fsize+2
+    lda ac_es1,x
+    sta ac_fsize+1
+    lda ac_es0,x
+    sta ac_fsize
+    ora ac_fsize+1
+    ora ac_fsize+2
+    beq ac_c5gl9            ; empty
+    lda #6                  ; clear the counts (and the 2600 flag)
+    sta SDREG
+    jsr ac_wait
+    lda #0
+    sta SD_PTR
+    sta SD_PTR+1
+    sta SD_PTR+2
+    ldx ac_sel
+    lda ac_ec0,x
+    sta ac_clus
+    lda ac_ec1,x
+    sta ac_clus+1
+    lda ac_ec2,x
+    sta ac_clus+2
+    lda ac_ec3,x
+    sta ac_clus+3
+    ; blocks = (size + 511) / 512
+    clc
+    lda ac_fsize
+    adc #$FF
+    lda ac_fsize+1
+    adc #$01
+    sta ac_rem
+    lda ac_fsize+2
+    adc #0
+    lsr
+    sta ac_rem+1
+    ror ac_rem
+    lda #3                  ; every block whole (no header)
+    sta ac_first
+    jsr ac_ldrun
+    bne ac_c5gl8
+    lda #$26
+    sta SD_CFG              ; a 2600 game
+    lda #0
+ac_c5gl8
+    rts
+ac_c5gl9
+    lda #$20
     rts
  endif

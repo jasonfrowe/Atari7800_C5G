@@ -147,7 +147,7 @@ module c5g_top (
     wire [23:0] fb_rgb;
     wire        fb_de, fb_hs, fb_vs;
     framebuffer u_fb (
-        .clk_sys(clk_sys), .ce_pix(ce_pix), .hblank(hblank), .vblank(vblank), .pix_index(pix_index),
+        .clk_sys(clk_sys), .ce_pix(ce_pix), .hblank(hblank), .vblank(vblank), .pix_index(pix_index), .tia(tia_en),
         .clk_video(clk_video), .rst_video(rst_v),
         .rgb(fb_rgb), .de(fb_de), .hs(fb_hs), .vs(fb_vs));
 
