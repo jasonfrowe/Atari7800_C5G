@@ -12,8 +12,9 @@
 //   I2C  : av_init sets up both chips, then watches the ADV7513.
 //
 // Controls (board, for now)
-//   KEY0 Reset   KEY1 Select   KEY2 Pause   KEY3 fire (button 1)
-//   SW0 right  SW1 left  SW2 down  SW3 up  SW4 button 2 (joystick 1)
+//   KEY0 Reset   KEY1 Pause   KEY2 button 2   KEY3 button 1 (joystick 1)
+//   SW0 right  SW1 left  SW2 down  SW3 up  (joystick 1)
+//   SW5 Select (flip up and back down)
 //   SW8 right difficulty, SW9 left difficulty (up = A / pro)
 //   SW7 up: milestone 1's test pattern and 1 kHz tone instead of the core
 //
@@ -102,7 +103,7 @@ module c5g_top (
         sw_s1 <= SW;   sw_s <= sw_s1;
         key_s1 <= KEY; key_s <= key_s1;
     end
-    wire [5:0] joya = {sw_s[4], ~key_s[3], sw_s[3], sw_s[2], sw_s[1], sw_s[0]};   // B2 B1 U D L R
+    wire [5:0] joya = {~key_s[2], ~key_s[3], sw_s[3], sw_s[2], sw_s[1], sw_s[0]};   // B2 B1 U D L R
 
     // ---- the console --------------------------------------------------------
     wire [7:0]  pix_index;
@@ -121,7 +122,7 @@ module c5g_top (
         .cart_flags(`CART_FLAGS), .cart_mapper(`CART_MAPPER), .cart_save(`CART_SAVE),
         .cart_xm(`CART_XM), .cart_size({13'd0, `ROM_SIZE}), .math_en(`CART_MATH), .tia_mode(1'b0),
         .joya(joya), .joyb(6'd0),
-        .sw_reset(~key_s[0]), .sw_select(~key_s[1]), .sw_pause(~key_s[2]),
+        .sw_reset(~key_s[0]), .sw_select(sw_s[5]), .sw_pause(~key_s[1]),
         .sw_ldiff(sw_s[9]), .sw_rdiff(sw_s[8]),
         .red(red), .green(green), .blue(blue), .pix_index(pix_index),
         .hsync(hsync), .vsync(vsync), .hblank(hblank), .vblank(vblank), .ce_pix(ce_pix), .tia_en(tia_en),
@@ -229,5 +230,5 @@ module c5g_top (
     assign HEX0 = 7'h7F;
     assign HEX1 = 7'h7F;
 
-    wire unused = &{1'b0, HDMI_TX_INT, AUD_ADCDAT, sw_s[7:5]};
+    wire unused = &{1'b0, HDMI_TX_INT, AUD_ADCDAT, sw_s[7:6], sw_s[4]};
 endmodule
