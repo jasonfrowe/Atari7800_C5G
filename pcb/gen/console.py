@@ -22,7 +22,7 @@ def build(path):
     # ---- the 2600+ case's top-panel switches, on 1.0 mm flat flex (docs/CASE_2600PLUS.md) ----
     fpc = "Connector_FFC-FPC:Molex_200528-00{n}0_1x0{n}-1MP_P1.00mm_Horizontal"
     note = ("1.0 mm FFC from the 2600+ switch board {b}. Bottom contact, as on the 2600+ board (the cable's blue stiffener "
-            "faces away from the PCB). Check which contact of ours meets switch-board contact 1 before ordering")
+            "faces away from the PCB). Pin 1 at the left end in top view, opening toward the front (slot) edge, as on the 2600+")
     s.part(R("J"), "Connector_Generic_MountingPin:Conn_01x08_MountingPin", "Case POWER + COLOUR (8-way FFC)", 205 * G, 30 * G,
            {"1": "GND", "2": "GND", "3": "PWR_SW", "4": "PWR_SW", "5": None, "6": "PAUSE", "7": "GND", "8": "GND", "MP": "GND"},
            footprint=fpc.format(n=8), fields=mpn("Molex", "2005280080") | {"Note": note.format(b="PCB03") +

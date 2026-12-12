@@ -13447,7 +13447,7 @@
 				(justify left)
 			)
 		)
-		(property "Note" "1.0 mm FFC from the 2600+ switch board PCB03. Bottom contact, as on the 2600+ board (the cable's blue stiffener faces away from the PCB). Check which contact of ours meets switch-board contact 1 before ordering. 1,2 = power common, 3,4 = on; 6 = colour (to 7,8 in COLOUR): used as PAUSE, each flip is a press"
+		(property "Note" "1.0 mm FFC from the 2600+ switch board PCB03. Bottom contact, as on the 2600+ board (the cable's blue stiffener faces away from the PCB). Pin 1 at the left end in top view, opening toward the front (slot) edge, as on the 2600+. 1,2 = power common, 3,4 = on; 6 = colour (to 7,8 in COLOUR): used as PAUSE, each flip is a press"
 			(at 523.24 76.2 0)
 			(hide yes)
 			(show_name no)
@@ -29962,7 +29962,7 @@
 				(justify left)
 			)
 		)
-		(property "Note" "1.0 mm FFC from the 2600+ switch board PCB04. Bottom contact, as on the 2600+ board (the cable's blue stiffener faces away from the PCB). Check which contact of ours meets switch-board contact 1 before ordering. 1,2 = select common, 3 = select; 4 = reset, 5,6 = reset common. Holding RESET ~2 s returns to the menu (RTL)"
+		(property "Note" "1.0 mm FFC from the 2600+ switch board PCB04. Bottom contact, as on the 2600+ board (the cable's blue stiffener faces away from the PCB). Pin 1 at the left end in top view, opening toward the front (slot) edge, as on the 2600+. 1,2 = select common, 3 = select; 4 = reset, 5,6 = reset common. Holding RESET ~2 s returns to the menu (RTL)"
 			(at 523.24 139.7 0)
 			(hide yes)
 			(show_name no)

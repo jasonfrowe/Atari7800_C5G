@@ -98,8 +98,11 @@ part centres (the centre of the pin field).
 * The hole diameters still marked "?".
 * The slide switches' real footprint (pins and tabs).
 * FFC connectors: bottom contact, as on the 2600+ board (the blue stiffener
-  faces away from the PCB), so the Molex 200528 matches. Still to check:
-  which end of the main-board connector meets switch-board contact 1.
+  faces away from the PCB), so the Molex 200528 matches. Orientation: the
+  2600+ main board's silkscreen has SEL under the left end of the 6-way
+  connector and RST under the right (top view, the cable entering from the
+  front, slot side), as on the switch board. So contact 1 is the left end on
+  both boards: place ours with pin 1 on the left, opening toward the front.
 
 Power: 12 V from a barrel jack on the case (the 2600+'s USB-C is not used),
 switched on the console board by the case's power switch (D27).
