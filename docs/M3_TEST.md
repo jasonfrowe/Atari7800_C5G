@@ -69,3 +69,19 @@ Not yet: High Score Cart, SaveKey, 2600 images (.a26), ROMs over 384 KB (all sin
   start with the button still down).
 * SW6: 4:3 picture (960x720, 3x3) with side bars, or 16:9 full width.
 * Flash checksum 0xC44D0BEC.
+
+## Saves, 512 KB ROMs, title: milestone 3 complete (2026-12-12, build c07acf3, tag saves-1, written to flash)
+
+On a new card made for the console (ATARI7800: the AstroCart card's library
+without macOS's ._ files, /ASTROCART/HSC.SAV and a blank SAVEKEY.SAV):
+
+* The menu title reads ATARI 7800 C5G (a final name may follow).
+* High Score Cart (Food Fight): the score is kept across CPU RESET.
+* SaveKey (Dungeon Stalker / Star Raiders): saves kept.
+* 512 KB ROMs (Captain Comic, E.X.O., Bernie and the Tower of Doom) play
+  well; E.X.O. and Bernie have their 16K of cart RAM in the menu's block RAM.
+* LEDR5 (a save write failed) stayed off.
+* Written to flash for the power-cycle test.
+
+Still out of reach: ROMs over 512 KB (528K images, the 1M demos such as Bad
+Apple) -- they need the LPDDR2 (roadmap).
