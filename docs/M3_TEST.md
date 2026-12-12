@@ -1,0 +1,39 @@
+# Milestone 3: the SD card menu
+
+## The card
+
+* FAT32 (with or without a partition table; GPT works too). On a Mac,
+  Disk Utility's "MS-DOS (FAT)" is FAT32 for cards up to 32 GB.
+* `.a78` files anywhere, in any folders. Names are shown as titles (up to
+  32 characters); up to 255 entries per folder.
+* ROMs up to 384 KB.
+
+## Use
+
+* Power up / KEY4: the menu ("ASTROCART V4", "SD CARD", the file list).
+* Joystick up/down (SW3/SW2 on the board) moves, left/right pages, fire
+  (KEY3) opens a folder or starts a game. The two lines at the bottom show
+  the title from the file's header, its size and TV system.
+* KEY4 returns to the menu (restarts everything).
+* LEDR0 lit: a game is running.
+
+## Done when
+
+1. The menu lists the card's files and folders.
+2. Games of several kinds start and play: mathtest (green), Cosmic Arc II
+   (v4 header, mapper 1, math unit, POKEY), Bomberman (POKEY).
+3. KEY4 gets back to the menu and another game can be started.
+
+## Checked before the hardware test
+
+`sim/core`, `make flow ROM=...`: the console boots the menu, which reads a
+FAT32 image (tools/mkfat32.py) through an SD card model; the bench presses
+fire; the menu loads the game into a pin-level SRAM model and launches it.
+Checked: the SRAM holds the file's ROM byte for byte, and the cart settings
+match the header as the MiSTer wrapper reads it. mathtest (reaches green),
+Cosmic Arc II (147,456 bytes) and Bomberman (131,072 bytes) pass; their
+title screens appear. (The game starts with the RIOT/TIA state the menu
+left, as after a console Reset, so its frames are not compared with a
+power-on run one for one.)
+
+Quartus: 7,107 ALMs (24%), 243 M10K (54%), 8 DSP, timing clean.

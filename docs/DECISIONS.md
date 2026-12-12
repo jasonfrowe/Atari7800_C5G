@@ -102,3 +102,18 @@ the core: a moving object may tear once in a while.
 **D17. Audio.** The core's unsigned audio, low-passed at the core clock
 (first order, about 18 kHz), handed to the 48 kHz side through a
 request/acknowledge handshake, DC-blocked there.
+
+## 2026-12-11 (milestone 3)
+
+**D18. The menu cartridge.** The console boots into the AstroCart menu
+(`menu/`, copied from AstroCart V4 with a `C5G` switch) as a 32K cartridge
+with 16K of RAM at $4000, both in block RAM, so the SRAM is free for the
+loader while the menu runs. Its registers at $0460-$046F are AstroCart's
+(the part its menu uses), answered through a register window added to the
+core (fork branch `c5g`, `ext_*`). The FPGA keeps the .a78 header from the
+first block (command 4); launch (5) clears the cart RAM area, sets the
+core's cart inputs from the header as the MiSTer wrapper would, clears the
+console's RAM (the core's `loading`) and resets the core into the game.
+The C5G menu loads every image at SRAM 0, skips AstroCart's mapper
+settings and mirroring, refuses only ROMs over 384K, and loads no High
+Score Cart yet. Back to the menu: KEY4 (CPU_RESET_n).
