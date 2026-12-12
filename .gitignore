@@ -51,3 +51,4 @@ quartus/rom_cfg.vh
 !menu/menu.bin
 menu/build/
 sim/core/out/
+quartus/menu.hex

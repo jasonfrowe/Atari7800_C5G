@@ -1,11 +1,11 @@
 // ============================================================================
-// c5g_top -- the Atari 7800 on the Terasic C5G (milestone 2).
+// c5g_top -- the Atari 7800 on the Terasic C5G (milestone 3).
 //
-//   Core : the MiSTer core (rtl/core) behind the virtual cartridge: ROM and
-//          cart RAM in the SRAM (rtl/console). At power-up the boot loader
-//          copies the ROM built into the bitstream (quartus/rom.hex, made
-//          from an .a78 by tools/a78tohex.py) into the SRAM, then the core
-//          starts with the BIOS bypassed.
+//   Core : the MiSTer core (rtl/core) behind the virtual cartridge
+//          (rtl/console). It boots into the AstroCart menu (menu/menu.bin,
+//          built into the bitstream as quartus/menu.hex), which browses the
+//          micro SD card (FAT32) and loads the chosen .a78 into the SRAM;
+//          the game then starts from its header's settings, BIOS bypassed.
 //   HDMI : the core's picture through a 320x240 frame buffer at 1280x720p60.
 //   Audio: the core's sound at 48 kHz, I2S to the codec (line out) and to
 //          the ADV7513 (three wires from LEDG5-7, DECISIONS.md D7).
@@ -19,19 +19,17 @@
 //   SW7 up: milestone 1's test pattern and 1 kHz tone instead of the core
 //
 // LEDs (lit = on)
-//   LEDR0 ROM loaded, core running   LEDR1 core PLL locked
+//   LEDR0 a game is running (off: the menu)   LEDR1 core PLL locked
 //   LEDR2 the core is in 2600 mode   LEDR8 HPD   LEDR9 I2C error (sticky)
 //   LEDG0 heartbeat  LEDG1 video PLL  LEDG2 audio PLL  LEDG3 ADV7513 set up
 //   LEDG4 codec set up   LEDG5-7 I2S lines
 //
-// Reset: CPU_RESET_n (KEY4) restarts everything, the ROM copy included.
+// Reset: CPU_RESET_n (KEY4) restarts everything: back to the menu.
 // HEX0/HEX1 are driven off; HEX2/HEX3 are GPIO pins, left alone.
 // ============================================================================
 
 `timescale 1ns / 1ps
 `default_nettype none
-
-`include "rom_cfg.vh"
 
 module c5g_top (
     input  wire        CLOCK_50_B5B,   // system, video PLL
@@ -68,7 +66,13 @@ module c5g_top (
     output wire        SRAM_OE_n,
     output wire        SRAM_WE_n,
     output wire        SRAM_LB_n,
-    output wire        SRAM_UB_n
+    output wire        SRAM_UB_n,
+
+    // micro SD card, SPI mode: DAT3 = CS, CMD = MOSI, DAT0 = MISO
+    output wire        SD_CLK,
+    output wire        SD_CMD,
+    input  wire        SD_DAT0,
+    output wire        SD_DAT3
 );
     wire clk50 = CLOCK_50_B5B;
 
@@ -111,26 +115,31 @@ module c5g_top (
     wire [7:0]  red, green, blue;
     wire        hsync, vsync;
     /* verilator lint_on UNUSEDSIGNAL */
-    wire        hblank, vblank, ce_pix, tia_en, loaded;
+    wire        hblank, vblank, ce_pix, tia_en, menu_mode;
+    /* verilator lint_off UNUSEDSIGNAL */
+    wire [15:0] g_flags;
+    wire [7:0]  g_mapper, g_save, g_xm;
+    wire [31:0] g_size;
+    wire        g_math;
+    /* verilator lint_on UNUSEDSIGNAL */
     wire [15:0] audio_l, audio_r;
     wire [15:0] sram_d_out;
     wire        sram_d_oe;
 
-    console #(.ROM_HEX("rom.hex"), .ROM_BYTES(`ROM_BYTES)) u_console (
+    console #(.MENU_HEX("menu.hex")) u_console (
         .clk_sys(clk_sys), .clk_vid(clk_vid), .reset(rst_c),
-        .rom_size(`ROM_SIZE),
-        .cart_flags(`CART_FLAGS), .cart_mapper(`CART_MAPPER), .cart_save(`CART_SAVE),
-        .cart_xm(`CART_XM), .cart_size({13'd0, `ROM_SIZE}), .math_en(`CART_MATH), .tia_mode(1'b0),
         .joya(joya), .joyb(6'd0),
         .sw_reset(~key_s[0]), .sw_select(sw_s[5]), .sw_pause(~key_s[1]),
         .sw_ldiff(sw_s[9]), .sw_rdiff(sw_s[8]),
         .red(red), .green(green), .blue(blue), .pix_index(pix_index),
         .hsync(hsync), .vsync(vsync), .hblank(hblank), .vblank(vblank), .ce_pix(ce_pix), .tia_en(tia_en),
         .audio_l(audio_l), .audio_r(audio_r),
-        .loaded(loaded),
+        .menu_mode(menu_mode),
+        .g_flags(g_flags), .g_mapper(g_mapper), .g_save(g_save), .g_xm(g_xm), .g_size(g_size), .g_math(g_math),
         .SRAM_A(SRAM_A), .SRAM_D_in(SRAM_D), .SRAM_D_out(sram_d_out), .SRAM_D_oe(sram_d_oe),
         .SRAM_CE_n(SRAM_CE_n), .SRAM_OE_n(SRAM_OE_n), .SRAM_WE_n(SRAM_WE_n),
-        .SRAM_LB_n(SRAM_LB_n), .SRAM_UB_n(SRAM_UB_n));
+        .SRAM_LB_n(SRAM_LB_n), .SRAM_UB_n(SRAM_UB_n),
+        .sd_cs(SD_DAT3), .sd_sck(SD_CLK), .sd_mosi(SD_CMD), .sd_miso(SD_DAT0));
 
     assign SRAM_D = sram_d_oe ? sram_d_out : 16'hzzzz;
 
@@ -225,7 +234,7 @@ module c5g_top (
     reg [25:0] beat;
     always @(posedge clk50) beat <= beat + 1'd1;
 
-    assign LEDR = {i2c_err, hpd, 5'd0, tia_en, locked_c, loaded};
+    assign LEDR = {i2c_err, hpd, 5'd0, tia_en, locked_c, ~menu_mode};
     assign LEDG = {sd, lrclk, sclk, codec_ok, adv_ok, locked_a, locked_v, beat[25]};
     assign HEX0 = 7'h7F;
     assign HEX1 = 7'h7F;

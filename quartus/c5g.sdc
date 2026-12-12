@@ -42,3 +42,8 @@ set_max_delay -to   [get_ports {SRAM_A[*] SRAM_D[*] SRAM_CE_n SRAM_OE_n SRAM_WE_
 set_min_delay -to   [get_ports {SRAM_A[*] SRAM_D[*] SRAM_CE_n SRAM_OE_n SRAM_WE_n SRAM_LB_n SRAM_UB_n}] 0.0
 set_max_delay -from [get_ports {SRAM_D[*]}] 10.0
 set_min_delay -from [get_ports {SRAM_D[*]}] 0.0
+
+# micro SD in SPI mode: SCK at most 3.6 MHz from registers, MISO resampled
+# by a flip-flop in sd_spi.v
+set_false_path -to   [get_ports {SD_CLK SD_CMD SD_DAT3}]
+set_false_path -from [get_ports {SD_DAT0}]
