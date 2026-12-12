@@ -16,6 +16,7 @@
 //   SW0 right  SW1 left  SW2 down  SW3 up  (joystick 1)
 //   SW5 Select (flip up and back down)
 //   SW8 right difficulty, SW9 left difficulty (up = A / pro)
+//   SW6 up: 4:3 picture (960x720 with side bars) instead of 16:9 (full width)
 //   SW7 up: milestone 1's test pattern and 1 kHz tone instead of the core
 //
 // LEDs (lit = on)
@@ -134,7 +135,7 @@ module c5g_top (
         .red(red), .green(green), .blue(blue), .pix_index(pix_index),
         .hsync(hsync), .vsync(vsync), .hblank(hblank), .vblank(vblank), .ce_pix(ce_pix), .tia_en(tia_en),
         .audio_l(audio_l), .audio_r(audio_r),
-        .menu_mode(menu_mode),
+        .menu_mode(menu_mode), .core_held(),
         .g_flags(g_flags), .g_mapper(g_mapper), .g_save(g_save), .g_xm(g_xm), .g_size(g_size), .g_math(g_math),
         .SRAM_A(SRAM_A), .SRAM_D_in(SRAM_D), .SRAM_D_out(sram_d_out), .SRAM_D_oe(sram_d_oe),
         .SRAM_CE_n(SRAM_CE_n), .SRAM_OE_n(SRAM_OE_n), .SRAM_WE_n(SRAM_WE_n),
@@ -148,7 +149,7 @@ module c5g_top (
     wire        fb_de, fb_hs, fb_vs;
     framebuffer u_fb (
         .clk_sys(clk_sys), .ce_pix(ce_pix), .hblank(hblank), .vblank(vblank), .pix_index(pix_index), .tia(tia_en),
-        .clk_video(clk_video), .rst_video(rst_v),
+        .clk_video(clk_video), .rst_video(rst_v), .narrow(narrow_s[1]),
         .rgb(fb_rgb), .de(fb_de), .hs(fb_hs), .vs(fb_vs));
 
     // milestone 1's pattern, for SW7
@@ -163,7 +164,8 @@ module c5g_top (
         .de(tp_de), .frame_start(tp_fs), .x(tp_x), .y(tp_y), .rgb(tp_rgb));
     reg tp_de_d, tp_hs_d, tp_vs_d;
 
-    reg [1:0] pat_s;
+    reg [1:0] pat_s, narrow_s;
+    always @(posedge clk_video) narrow_s <= {narrow_s[0], SW[6]};
     always @(posedge clk_video) begin
         pat_s <= {pat_s[0], SW[7]};
         tp_de_d <= tp_de;  tp_hs_d <= tp_hs;  tp_vs_d <= tp_vs;
@@ -239,5 +241,5 @@ module c5g_top (
     assign HEX0 = 7'h7F;
     assign HEX1 = 7'h7F;
 
-    wire unused = &{1'b0, HDMI_TX_INT, AUD_ADCDAT, sw_s[7:6], sw_s[4]};
+    wire unused = &{1'b0, HDMI_TX_INT, AUD_ADCDAT, sw_s[7:6], sw_s[4]};   // (SW6/SW7 are read in their own domains)
 endmodule

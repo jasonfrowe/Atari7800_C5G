@@ -24,6 +24,7 @@
 #include "verilated.h"
 #include "sd_model.h"
 #include <cstdio>
+#include <cstdlib>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -114,14 +115,23 @@ int main(int argc, char **argv) {
         step();
         if ((vid % 4) != 1) continue;
         // menu: fire for 4 frames every 90 frames, from frame 120, until it launches
+        // HOLDFIRE=1: hold fire from the first press until 1 s after the
+        // launch; the game's first frame must come after the release
+        bool holdfire = getenv("HOLDFIRE") != nullptr;
         if (d->menu_mode) {
-            bool fire = menu_frames >= 120 && (menu_frames % 90) < 4;
+            bool fire = menu_frames >= 120 && (holdfire || (menu_frames % 90) < 4);
             d->joya = fire ? 0x10 : 0x00;
             if (menu_frames > 3000) { printf("FAIL: no launch after %d menu frames\n", menu_frames); return 1; }
         } else {
-            d->joya = 0;
+            d->joya = (holdfire && (launch_vid < 0 || vid < launch_vid + (long)57272727)) ? 0x10 : 0;
+            static bool reported = false;
+            if (holdfire && !reported && !d->core_held && launch_vid >= 0) {
+                double t = (vid - launch_vid) / 57.272727e6;
+                printf("core released %.2f s after the launch (fire released at 1.00 s)\n", t);
+                if (t < 1.0) { printf("FAIL: the game started with fire still down\n"); fails++; }
+                reported = true;
+            }
             if (was_menu) {
-                launch_vid = vid;
                 printf("launch after %d menu frames (%.2f s); %ld SD block reads\n", menu_frames, vid / 57.272727e6, sd.reads);
                 bool is78 = file.size() > 128 && memcmp(&file[1], "ATARI7800", 9) == 0;
                 if (!file.empty() && !is78) {
@@ -160,6 +170,7 @@ int main(int argc, char **argv) {
                 game = 0; vcrc = 0; acrc = 0; cur.clear(); line.clear();
             }
         }
+        if (was_menu && !d->menu_mode) launch_vid = vid;
         was_menu = d->menu_mode;
 
         if (d->ce_pix && !d->hblank && !d->vblank) {
@@ -178,6 +189,12 @@ int main(int argc, char **argv) {
                 } else {
                     game++;
                     printf("frame %d video %08X audio %08X\n", game, vcrc, acrc);
+                    // DUMP=first:last -- write those game frames as OUTDIR/gNNN.ppm
+                    if (getenv("DUMP")) {
+                        int a0 = 0, a1 = -1;
+                        sscanf(getenv("DUMP"), "%d:%d", &a0, &a1);
+                        if (game >= a0 && game <= a1) { char n[64]; snprintf(n, sizeof n, "/g%03d.ppm", game); write_ppm(outdir + n, cur); }
+                    }
                     if (game == game_frames) write_ppm(outdir + "/last.ppm", cur);
                 }
             }

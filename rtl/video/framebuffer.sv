@@ -9,7 +9,9 @@
 // top: a 2600 game uses up to about 240 lines.
 //
 // Read side (clk_video, 74.25 MHz): every buffer pixel is 4 x 3 screen
-// pixels, so 320 x 240 fills 1280 x 720 exactly. Index -> RGB through the
+// pixels, so 320 x 240 fills 1280 x 720 exactly (16:9). With narrow (4:3),
+// every buffer pixel is 3 x 3: the picture is 960 x 720 in the middle,
+// black bars of 160 on either side. Index -> RGB through the
 // core's NWARM palette (rtl/core/rtl/palettes/NWARM.hex).
 //
 // One frame of buffering, no synchronisation between the two sides: a
@@ -38,6 +40,7 @@ module framebuffer #(
     // read side
     input  wire        clk_video,
     input  wire        rst_video,
+    input  wire        narrow,      // 4:3 (clk_video domain)
     output reg  [23:0] rgb,
     output reg         de,
     output reg         hs,
@@ -126,6 +129,20 @@ module framebuffer #(
         end
     end
 
+    // 4:3: x / 3 inside the 960-pixel window, by counting (as y / 3)
+    reg [8:0]  hx;                  // buffer pixel
+    reg [1:0]  h3;
+    always @(posedge clk_video) begin
+        if (t_x == 12'd159) begin
+            hx <= 9'd0; h3 <= 2'd0;
+        end else if (t_x >= 12'd160 && t_x < 12'd1119) begin
+            if (h3 == 2'd2) begin h3 <= 2'd0; hx <= hx + 1'd1; end
+            else h3 <= h3 + 1'd1;
+        end
+    end
+    wire in_win = !narrow || (t_x >= 12'd160 && t_x < 12'd1120);
+    reg  win1, win2;
+
     reg [16:0] raddr;
     reg [7:0]  ridx;
     reg [23:0] pal [0:255];
@@ -133,9 +150,11 @@ module framebuffer #(
     reg [1:0]  de_p, hs_p, vs_p;    // timing delayed to meet the RGB
 
     always @(posedge clk_video) begin
-        raddr <= rline + {7'd0, t_x[11:2]};
+        raddr <= rline + (narrow ? {8'd0, hx} : {7'd0, t_x[11:2]});
+        win1  <= in_win;
         ridx  <= fb[raddr];
-        rgb   <= de_p[1] ? pal[ridx] : 24'h000000;
+        win2  <= win1;
+        rgb   <= (de_p[1] && win2) ? pal[ridx] : 24'h000000;
         de_p  <= {de_p[0], t_de};
         hs_p  <= {hs_p[0], t_hs};
         vs_p  <= {vs_p[0], t_vs};

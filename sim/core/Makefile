@@ -3,7 +3,8 @@
 #   make run ROM=x.a78 N=200   run N frames, pictures in out/
 #   make test                  mathtest must end on its green screen
 #   make flow ROM=x N=100      menu loads x from a card image; the game = ideal memory, every frame
-.PHONY: build run test flow clean
+#   make hold                  fire held through the launch: the game waits for the release
+.PHONY: build run test flow hold clean
 C = ../../rtl/console
 # Test images come from the AstroCart V4 repository (GPL, not copied here)
 ASTROCART ?= $(HOME)/Software/FPGA/Atari7800_AstroCart_V4
@@ -51,5 +52,13 @@ flow: build
 	@paste -d' ' out/ideal.frames out/console.frames | awk '$$4!=$$10 || $$6!=$$12 {n++} END {print n+0, "of", NR, "game frames differ from the ideal run (information)"}'
 	grep -q '^PASS' out/console.log
 
+# fire held from the menu through the launch: the core must stay in reset
+# until it is released
+hold: build
+	mkdir -p out/hold
+	python3 ../../tools/mkfat32.py out/card_m.img --root ../../roms/mathtest.a78 > /dev/null
+	HOLDFIRE=1 ./obj_console/Vconsole out/card_m.img 60 out/hold ../../roms/mathtest.a78 | grep -vE '^frame' | tee out/hold.log
+	grep -q '^PASS' out/hold.log
+
 clean:
-	rm -rf obj_dir obj_console out
+	rm -rf obj_dir obj_console obj_hdmi out

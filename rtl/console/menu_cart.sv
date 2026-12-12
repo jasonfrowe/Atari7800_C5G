@@ -35,7 +35,9 @@
 // settings are taken from the kept header (as the MiSTer wrapper reads
 // them: bytes 49-52 size, 53-54 flags, 58 save, 59-61 "ACM", 63 XM, 64
 // mapper for v4 headers), menu_mode drops and the core is reset into the
-// game (a clean start, as a power cycle with the cart in).
+// game (a clean start, as a power cycle with the cart in). The reset is
+// held until the fire buttons are released (btn_held), so the game does not
+// start with the button that chose it still down.
 // ============================================================================
 
 `timescale 1ns / 1ps
@@ -51,6 +53,7 @@ module menu_cart #(
 ) (
     input  wire        clk,                     // clk_sys
     input  wire        rst,
+    input  wire        btn_held,                // a fire button is down
 
     output reg         menu_mode,
     output reg         core_reset,              // hold the core in reset
@@ -152,6 +155,7 @@ module menu_cart #(
     reg  [16:0] clr;
     reg  [12:0] rcnt;
     reg         is2600;
+    reg         wait_rel;                       // launched: waiting for the buttons to be released
 
     wire busy = run || clearing || sd_busy;
     assign det_size = {13'd0, loaded};
@@ -186,7 +190,7 @@ module menu_cart #(
         det_valid <= 1'b0;
         det_end   <= 1'b0;
         if (rst) begin
-            is2600 <= 1'b0; g_tia <= 1'b0;
+            is2600 <= 1'b0; g_tia <= 1'b0; wait_rel <= 1'b0;
             menu_mode  <= 1'b1;
             core_reset <= 1'b1;
             rcnt       <= RESET_CLKS[12:0];
@@ -196,9 +200,12 @@ module menu_cart #(
             g_size <= 32'd0; g_math <= 1'b0;
             for (k = 0; k <= 64; k = k + 1) hdr[k] <= 8'd0;
         end else begin
-            // the core's reset after power-up or a launch
-            if (rcnt != 13'd0) rcnt <= rcnt - 1'd1;
-            core_reset <= (rcnt != 13'd0);
+            // the core's reset after power-up or a launch (counting only once
+            // the buttons are up)
+            if (wait_rel) begin
+                if (!btn_held) wait_rel <= 1'b0;
+            end else if (rcnt != 13'd0) rcnt <= rcnt - 1'd1;
+            core_reset <= (rcnt != 13'd0) || wait_rel;
 
             // register writes (only while the menu runs)
             if (ext_wr && menu_mode) begin
@@ -264,6 +271,7 @@ module menu_cart #(
                     clearing  <= 1'b0;
                     menu_mode <= 1'b0;
                     rcnt      <= RESET_CLKS[12:0];
+                    wait_rel  <= 1'b1;
                     core_reset <= 1'b1;
                     g_tia    <= is2600;
                     if (is2600) begin

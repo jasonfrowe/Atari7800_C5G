@@ -19,6 +19,7 @@ Another ROM: `ROM=path/to/game.a78 quartus/build.sh` (up to 384 KB).
 | KEY3 / KEY2 | button 1 / button 2 |
 | SW0 / SW1 / SW2 / SW3 | right / left / down / up (joystick 1) |
 | SW5 | Select (flip up and back down) |
+| SW6 | up: 4:3 picture with side bars; down: 16:9 full width |
 | SW8 / SW9 | right / left difficulty (up = A) |
 | KEY4 (CPU_RESET_n) | restart everything, ROM copy included |
 

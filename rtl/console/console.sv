@@ -17,6 +17,7 @@ module console #(
 	output logic        hsync, vsync, hblank, vblank, ce_pix, tia_en,
 	output logic [15:0] audio_l, audio_r,
 	output logic        menu_mode,
+	output logic        core_held,  // the core is held in reset (power-up, launch, waiting for the buttons)
 	// the game's cart settings (for the bench and the LEDs)
 	output logic [15:0] g_flags,
 	output logic  [7:0] g_mapper, g_save, g_xm,
@@ -57,7 +58,7 @@ module console #(
 	logic  [7:0] ext_wdata, ext_rdata;
 
 	menu_cart #(.MENU_HEX(MENU_HEX), .FREQ(FREQ)) menu (
-		.clk(clk_sys), .rst(reset),
+		.clk(clk_sys), .rst(reset), .btn_held(joya[4] | joya[5] | joyb[4] | joyb[5]),
 		.menu_mode, .core_reset,
 		.cart_addr, .cart_data(m_cart_data),
 		.cartram_addr, .cartram_wr, .cartram_wrdata, .cartram_data(m_cartram_data),
@@ -84,6 +85,7 @@ module console #(
 		.force_bs, .sc, .mapper_revision, .cdf_ldx, .cdf_ldy, .cdf_fetch_offset_enable,
 		.cdf_fetch_offset, .cdfj_entry, .cdfj_stack, .arm_audio_size_addr);
 
+	assign core_held    = core_reset;
 	assign cart_data    = menu_mode ? m_cart_data    : g_cart_data;
 	assign cartram_data = menu_mode ? m_cartram_data : g_cartram_data;
 

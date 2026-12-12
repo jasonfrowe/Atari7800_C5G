@@ -66,7 +66,10 @@ int main(int argc, char **argv) {
     int c;
     while ((c = fgetc(f)) != EOF) file.push_back((uint8_t)c);
     fclose(f);
-    if (file.size() < 128 || memcmp(&file[1], "ATARI7800", 9) != 0) { fprintf(stderr, "not an .a78 with a header\n"); return 2; }
+    bool is78 = file.size() >= 128 && memcmp(&file[1], "ATARI7800", 9) == 0;
+    if (!is78) {                       // a 2600 image: no header
+        file.insert(file.begin(), 128, 0);
+    }
     std::vector<uint8_t> rom(file.begin() + 128, file.end());
     uint32_t hsize = (uint32_t)file[49] << 24 | file[50] << 16 | file[51] << 8 | file[52];
     uint32_t size = hsize && hsize < rom.size() ? hsize : (uint32_t)rom.size();
@@ -79,8 +82,9 @@ int main(int argc, char **argv) {
     d->cart_xm = file[63];
     d->cart_mapper = file[0] >= 4 ? file[64] : 0;
     d->cart_size = size;
-    d->tia_mode = 0;
-    printf("%s: header v%d, ROM %u bytes, flags %04X, save %d, math %d, xm %02X, mapper %d\n",
+    d->tia_mode = !is78;               // 2600: bank switching left at the default (4K, F8, ...)
+    if (!is78) printf("%s: 2600 image, %u bytes\n", argv[1], size);
+    else printf("%s: header v%d, ROM %u bytes, flags %04X, save %d, math %d, xm %02X, mapper %d\n",
            argv[1], file[0], size, d->cart_flags, d->cart_save, d->math_en, d->cart_xm, d->cart_mapper);
 
     std::vector<uint8_t> cartram(1 << 18, 0);
@@ -120,6 +124,12 @@ int main(int argc, char **argv) {
     if (getenv("PRESS")) sscanf(getenv("PRESS"), "%x:%d:%d", &press_bits, &press_a, &press_b);
     while (done < frames) {
         d->joya = (done >= press_a && done <= press_b) ? press_bits : 0;
+        // GAMERESET=first:last -- hold the console's Reset switch
+        if (getenv("GAMERESET")) {
+            int r0 = 0, r1 = -1;
+            sscanf(getenv("GAMERESET"), "%d:%d", &r0, &r1);
+            d->sw_reset = done >= r0 && done <= r1;
+        }
         step();
         if ((vid % 4) != 1) continue;              // just after a clk_sys rise
         if (d->ce_pix && !d->hblank && !d->vblank) {
@@ -139,6 +149,11 @@ int main(int argc, char **argv) {
                 done++;
                 printf("frame %d video %08X audio %08X\n", done, vcrc, acrc);
                 if (done % 30 == 0) { char n[64]; snprintf(n, sizeof n, "%s/f%03d.ppm", outdir, done); write_ppm(n, cur); }
+                if (getenv("DUMP")) {
+                    int a0 = 0, a1 = -1;
+                    sscanf(getenv("DUMP"), "%d:%d", &a0, &a1);
+                    if (done >= a0 && done <= a1) { char n[64]; snprintf(n, sizeof n, "%s/g%03d.ppm", outdir, done); write_ppm(n, cur); }
+                }
                 if (done == frames) {
                     write_ppm(std::string(outdir) + "/last.ppm", cur);
                     std::map<uint32_t, int> hist;

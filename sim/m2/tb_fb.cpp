@@ -22,6 +22,7 @@ int main(int argc, char **argv) {
     fclose(f);
 
     bool tia = argc > 1 && std::string(argv[1]) == "tia";
+    bool narrow = argc > 1 && std::string(argv[1]) == "43";   // 4:3: 3x3, bars of 160
     const int PW = tia ? 160 : 320, PCLK = tia ? 4 : 2, NL = tia ? 239 : 224, TOPL = tia ? 0 : 8;
     Vframebuffer *d = new Vframebuffer;
     const double TS = 1e6 / 14.318182, TV = 1e6 / 74.25;   // periods in ps
@@ -42,6 +43,7 @@ int main(int argc, char **argv) {
             d->hblank = !(c >= 200 && c < 200 + PW * PCLK);
             d->ce_pix = (c % PCLK) == 0;
             d->tia = tia;
+            d->narrow = narrow;
             d->pix_index = (!d->hblank && !d->vblank) ? idx((c - 200) / PCLK, line - 20) : 0x55;
             d->eval();
             d->clk_sys = 0; d->eval();
@@ -56,7 +58,9 @@ int main(int argc, char **argv) {
                 if (started && d->de) {
                     int by = Y / 3 - TOPL;
                     int bx = tia ? X / 8 : X / 4;
-                    uint32_t want = (by >= 0 && by < NL) ? pal[idx(bx, by)] : pal[0];
+                    bool inwin = true;
+                    if (narrow) { inwin = X >= 160 && X < 1120; bx = (X - 160) / 3; }
+                    uint32_t want = (inwin && by >= 0 && by < NL) ? pal[idx(bx, by)] : (inwin ? pal[0] : 0);
                     if (d->rgb != want && fails++ < 8)
                         printf("FAIL: %d,%d: %06X, expected %06X\n", X, Y, d->rgb, want);
                     checked++;
@@ -69,6 +73,6 @@ int main(int argc, char **argv) {
             tv += TV;
         }
     }
-    printf("%s: framebuffer%s, %ld pixels over %d frames (%d failures)\n", fails ? "FAIL" : "PASS", tia ? " (2600 mode)" : "", checked, frames_read, fails);
+    printf("%s: framebuffer%s, %ld pixels over %d frames (%d failures)\n", fails ? "FAIL" : "PASS", tia ? " (2600 mode)" : (narrow ? " (4:3)" : ""), checked, frames_read, fails);
     return fails ? 1 : 0;
 }

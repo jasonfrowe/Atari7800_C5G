@@ -7,6 +7,7 @@ R = ../../rtl
 test: obj_fb/Vframebuffer obj_audio/Vaudio_bridge
 	./obj_fb/Vframebuffer
 	./obj_fb/Vframebuffer tia
+	./obj_fb/Vframebuffer 43
 	./obj_audio/Vaudio_bridge
 
 obj_fb/Vframebuffer: $(R)/video/framebuffer.sv $(R)/video/hdmi_timing.v tb_fb.cpp
