@@ -4322,7 +4322,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "C5G JP9 (ribbon)"
+		(property "Value" "Ribbon: C5G JP9 + cart board"
 			(at 40.64 71.12 0)
 			(effects
 				(font
@@ -4361,7 +4361,7 @@
 				(hide yes)
 			)
 		)
-		(property "Note" "2x20 box header; pins per DECISIONS.md D19"
+		(property "Note" "2x20 box header for the shared ribbon: one 40-wire cable with three IDC sockets (C5G JP9, this board, cartridge board). Pins per DECISIONS.md D19; this board uses 2-6 (+3V3 29, GND 12/30)"
 			(at 40.64 76.2 0)
 			(effects
 				(font

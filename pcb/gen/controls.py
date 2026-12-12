@@ -31,8 +31,8 @@ def build(path):
     hdr = {str(n): None for n in range(1, 41)}
     hdr.update({"2": "SR_CLK", "3": "SR_DATA", "4": "SR_LOAD_N", "5": "TWOBTN_A_N", "6": "TWOBTN_B_N",
                 "12": "GND", "30": "GND", "29": "+3V3"})
-    s.part("J1", "Connector_Generic:Conn_02x20_Odd_Even", "C5G JP9 (ribbon)", 15 * G, 30 * G, hdr,
-           footprint=FP_IDC, fields=mpn("Würth Elektronik", "61204021621") | {"Note": "2x20 box header; pins per DECISIONS.md D19"})
+    s.part("J1", "Connector_Generic:Conn_02x20_Odd_Even", "Ribbon: C5G JP9 + cart board", 15 * G, 30 * G, hdr,
+           footprint=FP_IDC, fields=mpn("Würth Elektronik", "61204021621") | {"Note": "2x20 box header for the shared ribbon: one 40-wire cable with three IDC sockets (C5G JP9, this board, cartridge board). Pins per DECISIONS.md D19; this board uses 2-6 (+3V3 29, GND 12/30)"})
     s.flag("+3V3", 5 * G, 14 * G)
     s.flag("GND", 9 * G, 14 * G)
 

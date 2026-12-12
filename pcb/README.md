@@ -10,7 +10,28 @@ sheet is fine if you stop regenerating).
 | Controls (M4): 2 x DB9, console switches, 3 x 74HC165 | `controls/controls.kicad_pro` | `controls/controls.pdf` | `docs/HW_CONTROLS.md` |
 | Cartridge slot (M5): 74AHCT541 x3, 74LVC245A, 74LV125A | `cart/cart.kicad_pro` | `cart/cart.pdf` | `docs/BOM.md` |
 
-The ribbon header on both boards is JP9 pin for pin (DECISIONS.md D19).
+The ribbon header (J1) on both boards is JP9 pin for pin (DECISIONS.md D19).
+There is one ribbon cable with three IDC sockets on it: C5G JP9, the controls board and the cartridge board.
+The controls board uses JP9 pins 2-6, and the cartridge board uses the rest.
+
+## Cartridge slot J2: TE/AMP 2-5530843-7 (2x18, 0.100")
+
+Atari numbers the 32 contacts like a DIP chip (pin n faces pin 33-n). Connector
+pins 5/6 and 31/32 sit in the slot's gaps and are not connected.
+
+```
+odd : 1:R/W(1)  3:HALT(2)  5:--  7:D3(3)  9:D4(4) 11:D5(5) 13:D6(6) 15:D7(7) 17:A12(8)
+      19:A10(9) 21:A11(10) 23:A9(11) 25:A8(12) 27:+5V(13) 29:GND(14) 31:--  33:A13(15) 35:A14(16)
+even: 2:CLK2(32) 4:IRQ(31) 6:--  8:GND(30) 10:D2(29) 12:D1(28) 14:D0(27) 16:A0(26) 18:A1(25)
+      20:A2(24) 22:A3(23) 24:A4(22) 26:A5(21) 28:A6(20) 30:A7(19) 32:--  34:AUDIO(18) 36:A15(17)
+```
+(connector pin:signal(Atari pin))
+
+The connector is symmetric, so a cartridge also fits turned around. That puts
++5V on the wrong contacts. Before the first power-up, check the orientation with
+a cartridge and a meter: +5V (Atari 13) and GND (Atari 14) are neighbours on the
+odd-row side, and the GND contacts connect to the ROM's ground pin. Then mark on
+the board which way the label faces.
 
 Each pin end carries a net label, a power symbol or a no-connect flag, so the
 netlist is exact even though nothing is wired on the sheet. Every symbol
@@ -47,9 +68,7 @@ overrides the path).
     keep the cartridge ribbon short.
 - Substitute symbols, same pinout: 74HC245 for the 74LVC245A, 74LVC125 for
   the 74LV125A. The real part is in each symbol's MPN field.
-- To check against the datasheets before ordering: the EDAC 305-032-520-202 slot
-  (tail row spacing for perfboard; contact numbering, as J2 uses Atari's 1-32)
-  and the RXEF050 polyfuse lead spacing. The DE-9s are solder-bucket parts wired
+- To check against the datasheet before ordering: the RXEF050 polyfuse lead spacing. The DE-9s are solder-bucket parts wired
   from a panel, so their footprint is a stand-in.
 - Order list: `python3 bom.py` writes docs/bom_mouser.csv from both schematics
   (Mouser numbers are in `parts.py`).

@@ -25,8 +25,8 @@ def build(path):
                 "20": "DATA_OE_N", "21": "SLOT_OE_N", "29": "+3V3", "30": "GND"})
     for i in range(7):  hdr[str(22 + i)] = f"A{i}"
     for i in range(9):  hdr[str(31 + i)] = f"A{7 + i}"
-    s.part("J1", "Connector_Generic:Conn_02x20_Odd_Even", "C5G JP9 (ribbon)", 15 * G, 40 * G, hdr,
-           footprint=FP_IDC, fields=mpn("Würth Elektronik", "61204021621") | {"Note": "2x20 box header; pins per DECISIONS.md D19 (2-6: controls board)"})
+    s.part("J1", "Connector_Generic:Conn_02x20_Odd_Even", "Ribbon: C5G JP9 + controls board", 15 * G, 40 * G, hdr,
+           footprint=FP_IDC, fields=mpn("Würth Elektronik", "61204021621") | {"Note": "2x20 box header for the shared ribbon: one 40-wire cable with three IDC sockets (C5G JP9, controls board, this board). Pins per DECISIONS.md D19; 2-6 belong to the controls board"})
     s.flag("+5V", 5 * G, 14 * G)
     s.flag("+3V3", 9 * G, 14 * G)
     s.flag("GND", 13 * G, 14 * G)
@@ -79,8 +79,23 @@ def build(path):
             "15": "CA13", "16": "CA14", "17": "CA15", "18": "CAUDIO", "19": "CA7", "20": "CA6", "21": "CA5",
             "22": "CA4", "23": "CA3", "24": "CA2", "25": "CA1", "26": "CA0", "27": "CD0", "28": "CD1",
             "29": "CD2", "30": "GND", "31": "CIRQ", "32": "CCLK2"}
-    s.part("J2", "Connector_Generic:Conn_02x16_Top_Bottom", "7800 cartridge slot", 150 * G, 50 * G, slot,
-           fields=mpn("EDAC", "305-032-520-202") | {"Note": "2x16 card edge, 0.100 in, EDAC 305 series (check tail row spacing for perfboard); pins numbered as the Atari slot (1-16 one side, 17-32 the other): check against the connector's datasheet"})
+    # The slot connector: TE/AMP 2-5530843-7, 2x18 at 0.100 in. Atari numbers
+    # the 32 contacts like a DIP (pin n faces pin 33-n): side A = Atari 1-16,
+    # side B = 17-32. The 18 columns: R/W, HALT, gap, the 12 2600 contacts,
+    # gap, A13/A14. Connector odd pins = side A, even pins = side B; pins
+    # 5/6 and 31/32 are the gaps.
+    def col_a(n):                       # Atari pin 1-16 -> column 1-18
+        return n if n <= 2 else (n + 1 if n <= 14 else n + 2)
+    conn = {str(p): None for p in range(1, 37)}
+    for n, net in slot.items():
+        n = int(n)
+        c = col_a(n) if n <= 16 else col_a(33 - n)
+        conn[str(2 * c - 1 if n <= 16 else 2 * c)] = net
+    assert all(conn[p] is None for p in ("5", "6", "31", "32")) and sum(v is not None for v in conn.values()) == 32
+    s.part("J2", "Connector_Generic:Conn_02x18_Odd_Even", "7800 cartridge slot (TE 2-5530843-7)", 150 * G, 50 * G, conn,
+           footprint="Connector_PinHeader_2.54mm:PinHeader_2x18_P2.54mm_Vertical",
+           fields=mpn("TE Connectivity", "2-5530843-7") | {"OnHand": "yes",
+                  "Note": "36-position card edge, 0.100 in; odd row = Atari pins 1-16 (R/W end at pin 1), even row = 17-32; 5/6 and 31/32 are the slot's gaps. Footprint is a stand-in. Mark which side the cartridge label faces"})
     # slot supply
     s.part("F1", "Device:Polyfuse", "0.5A", 125 * G, 58 * G, {"1": "+5V", "2": "+5V_SLOT"},
            footprint="Fuse:Fuse_Bourns_MF-RHT050", fields=mpn("Littelfuse", "RXEF050") | {"Note": "radial PTC; footprint of the similar Bourns MF-RHT050: check lead spacing against the RXEF050 datasheet"})

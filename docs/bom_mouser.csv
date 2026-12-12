@@ -1,5 +1,5 @@
 Board,Qty,Refs,Value,Manufacturer,Manufacturer Part Number,Mouser Part Number
-controls,1,J1,C5G JP9 (ribbon),Würth Elektronik,61204021621,710-61204021621
+controls,1,J1,Ribbon: C5G JP9 + cart board,Würth Elektronik,61204021621,710-61204021621
 controls,3,U1 U2 U3,74HC165,Texas Instruments,SN74HC165N,595-SN74HC165N
 controls,3,C1 C2 C3,100n,KEMET,C320C104K5R5TA,80-C320C104K5R
 controls,1,C4,10u,Panasonic,ECA-1EM100,667-ECA-1EM100
@@ -13,14 +13,13 @@ controls,2,R26 R32,100,Yageo,CFR-25JB-52-100R,603-CFR-25JB-52-100R
 controls,2,J2 J3,Joystick A (DE-9 male) / Joystick B (DE-9 male),Amphenol FCI,DE09P064TXLF,649-DE09P064TXLF
 controls,4,SW1 SW2 SW3 SW4,RESET / SELECT / PAUSE / MENU,Omron,B3F-1000,653-B3F-1000
 controls,2,SW5 SW6,LDIFF (closed = A) / RDIFF (closed = A),E-Switch,EG1218,612-EG1218
-cart,1,J1,C5G JP9 (ribbon),Würth Elektronik,61204021621,710-61204021621
+cart,1,J1,Ribbon: C5G JP9 + controls board,Würth Elektronik,61204021621,710-61204021621
 cart,3,U1 U2 U3,74AHCT541,Texas Instruments,SN74AHCT541N,595-SN74AHCT541N
 cart,1,U4,74LVC245A,Texas Instruments,SN74LVC245AN,595-SN74LVC245AN
 cart,1,U5,74LV125A,Texas Instruments,SN74LV125AN,595-SN74LV125AN
 cart,3,R1 R2 R3,33,Yageo,CFR-25JB-52-33R,603-CFR-25JB-52-33R
 cart,4,R4 R5 R7 R8,10k,Yageo,CFR-25JB-52-10K,603-CFR-25JB-52-10K
 cart,1,R6,4.7k,Yageo,CFR-25JB-52-4K7,603-CFR-25JB-52-4K7
-cart,1,J2,7800 cartridge slot,EDAC,305-032-520-202,587-305-032-520-202
 cart,1,F1,0.5A,Littelfuse,RXEF050,650-RXEF050
 cart,1,C6,47u,Panasonic,ECA-1EM470,667-ECA-1EM470
 cart,1,C7,10u,Panasonic,ECA-1EM100,667-ECA-1EM100

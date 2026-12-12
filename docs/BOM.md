@@ -10,7 +10,7 @@ Mouser numbers, stock and unit prices were checked with Mouser's search API on
 schematics, this file and the CSV agree. The part-number table is
 `pcb/gen/parts.py`.
 
-Both boards plus the cable came to **about CAD 83** at 2026-12-12 prices, before shipping and tax.
+Both boards plus the cable came to **about CAD 83** (CAD 68 without the EDAC slot, now replaced by the TE connector you have) at 2026-12-12 prices, before shipping and tax.
 
 ## Milestone 4: controls board (docs/HW_CONTROLS.md, pcb/controls)
 
@@ -35,6 +35,11 @@ Both boards plus the cable came to **about CAD 83** at 2026-12-12 prices, before
 
 ## The ribbon (both boards and the C5G on one cable)
 
+One 40-wire cable with three IDC sockets pressed on along its length: C5G JP9,
+the controls board's J1 and the cartridge board's J1. The boards use different JP9
+pins (controls: 2-6; cartridge: the rest), so they share the cable. Put the C5G at
+one end and keep the cable short.
+
 | Qty | Part | Manufacturer number | Mouser # | CAD each | Notes |
 |---|---|---|---|---|---|
 | 3 | 2x20 IDC socket, 2.54 mm | Amphenol FCI 71600-040LF | 649-71600-040LF | 2.98 | C5G JP9, controls, cartridge |
@@ -44,7 +49,7 @@ Both boards plus the cable came to **about CAD 83** at 2026-12-12 prices, before
 
 | Qty | Refs | Part | Manufacturer number | Mouser # | CAD each | Notes |
 |---|---|---|---|---|---|---|
-| 1 | J2 | card edge, 2x16 contacts, 0.100" | EDAC 305-032-520-202 | 587-305-032-520-202 | 14.72 | the 7800 slot (22 in stock). Before ordering, check the datasheet for tail row spacing (perfboard), card thickness 1.57 mm and contact numbering |
+| 1 | J2 | card edge, 36 positions (2x18), 0.100" | TE/AMP 2-5530843-7 | on hand | | the 7800 slot: 32 contacts plus the two gaps (connector pins 5/6 and 31/32 not connected). Odd row = Atari pins 1-16, even row = 17-32; pin map in pcb/README.md. Not in the order list
 | 3 | U1-U3 | 74AHCT541 octal buffer, PDIP-20 | TI SN74AHCT541N | 595-SN74AHCT541N | 1.86 | at 5 V: A0-A15, R/W, HALT, PHI2, data OE |
 | 1 | U4 | 74LVC245A transceiver, PDIP-20 | TI SN74LVC245AN | 595-SN74LVC245AN | 3.46 | D0-D7 at 3.3 V, 5 V-tolerant inputs |
 | 1 | U5 | 74LV125A quad buffer, PDIP-14 | TI SN74LV125AN | 595-SN74LV125AN | 1.37 | IRQ in; 3 spare gates |

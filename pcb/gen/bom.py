@@ -8,7 +8,7 @@ for board, mod in (("controls", controls), ("cart", cart)):
     s = mod.build(os.path.join(tmp, board + ".kicad_sch"))
     seen = set()
     for ref, unit, value, f in s.parts:
-        if ref in seen: continue          # multi-unit parts once
+        if ref in seen or f.get("OnHand"): continue   # multi-unit parts once; skip parts already on hand
         seen.add(ref)
         key = (board, f.get("MPN", ""))
         r = rows.setdefault(key, {"refs": [], "f": f, "values": []})
