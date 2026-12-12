@@ -44,8 +44,33 @@ part centres (the centre of the pin field).
   their two mounting tabs are 10.9 mm apart. The aspect switch is the
   2600+'s own 4:3/16:9 switch; on our console it can drive the same thing
   (SW6 on the C5G today) -- one more input for the controls chain (M4).
-* FPC connectors: flat flex cables with a locking lever, to the case's top
-  panel. Pitch and contact side still to measure.
+* FPC connectors: 1.0 mm pitch flat flex cables with a locking lever, to
+  two small switch boards under the case's top panel (2600+ PCB03 and
+  PCB04). Contacts counted left to right as the switch boards lie with their
+  cable going up (user's photo):
+
+  **8-way, PCB03 (power + colour):**
+
+  | Contacts | |
+  |---|---|
+  | 1, 2 | power, common |
+  | 3, 4 | joined to 1, 2 while the power switch is on (up) |
+  | 5 | not connected |
+  | 6 | joined to 7, 8 in "colour" (up), open in "B/W" |
+  | 7, 8 | colour switch, common |
+
+  **6-way, PCB04 (select + reset):**
+
+  | Contacts | |
+  |---|---|
+  | 1, 2 | select, common |
+  | 3 | joined to 1, 2 while select is pressed |
+  | 4 | joined to 5, 6 while reset is pressed |
+  | 5, 6 | reset, common |
+
+  Our use: the colour switch is PAUSE, as the 2600+ does it (the 7800 has a
+  pause button, not a B/W switch); select and reset as they are. Commons to
+  GND, the other contact to a pulled-up input of the controls chain.
 
 ## Holes
 
@@ -62,14 +87,14 @@ part centres (the centre of the pin field).
 | ~26.5 | 38.6 | ? | inside a silkscreen ring |
 | 188.4 | 39.6 | ? | inside a silkscreen ring |
 | 24.8 | 42.4 | ? | small |
-| 53.1 | 44.0 | ? | small: screw |
-| 150.0 | 44.6 | ? | small: screw |
+| 53.1 | 44.0 | 2.2-2.4 mm | screw, ~2 mm thread (M2 clearance) |
+| 150.0 | 44.6 | 2.2-2.4 mm | screw, ~2 mm thread (M2 clearance) |
 | 188.6 | 43.5 | ? | small |
 
 ## Still to measure
 
-* FPC connectors: pitch (0.5 or 1.0 mm), contact side, and which contact is
-  which switch.
-* The hole diameters marked "?".
-* The power input: the 2600+ takes USB-C (top-left corner); the C5G takes
-  12 V. How the console is powered inside the case is open.
+* FPC connectors: the contact side (top or bottom contacts) of the 2600+
+  board's own connectors, so ours take the cables the same way up.
+* The hole diameters still marked "?".
+* Power: 12 V from an external barrel jack (the user's choice; the 2600+'s
+  USB-C is not used). How the case's power switch is used is open.
