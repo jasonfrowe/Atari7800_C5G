@@ -37,3 +37,22 @@ left, as after a console Reset, so its frames are not compared with a
 power-on run one for one.)
 
 Quartus: 7,107 ALMs (24%), 243 M10K (54%), 8 DSP, timing clean.
+
+## Results
+
+**2026-12-11, build of commit after 224fbe3 (two-button fix)**, loaded over
+JTAG from peel; the user's own FAT32 card (12 folders: commercial, homebrew,
+demos, prototypes...).
+
+* The menu lists the card; games load and run ("all the games appear to
+  work well").
+* Two-button games (7800basic's default, e.g. Cosmic Arc II): button 1 and
+  button 2 separate once the fire latch follows two-button mode (first
+  build: button 2 also acted as fire; fixed in core_wrap.sv, shown in
+  simulation with Cosmic Arc II's Hardware Check, then on the board).
+* **No music slowdowns.** On MiSTer the same core (with its ROM in SDRAM)
+  slowed down during screen changes in Cosmic Arc II; here, with the ROM in
+  SRAM behind the virtual cartridge, none were heard.
+* CPU RESET (the board's fifth button) returns to the menu.
+
+Not yet: High Score Cart, SaveKey, 2600 images (.a26), ROMs over 384 KB.

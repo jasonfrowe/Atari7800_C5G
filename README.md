@@ -5,13 +5,17 @@ A standalone Atari 7800 console on the Terasic Cyclone V GX Starter Kit
 slot, real DB9 joysticks and console switches, HDMI video and audio, and in
 the end real 2600/7800 cartridges through a level-shifted slot.
 
-Status: milestone 1 (video and sound bring-up) works on the board: 720p
-picture and line-out sound ([docs/M1_TEST.md](docs/M1_TEST.md)). HDMI audio
-waits for three wires to the ADV7513's test points.
+Status: milestone 3 works on the board: it boots into a menu that browses
+the micro SD card (FAT32) and runs the chosen .a78 through the MiSTer 7800
+core, with HDMI 720p video and line-out sound
+([docs/M3_TEST.md](docs/M3_TEST.md)). HDMI audio waits for three wires
+([docs/HDMI_AUDIO_MOD.md](docs/HDMI_AUDIO_MOD.md)); real joysticks and
+console switches are milestone 4.
 
 ```bash
 (cd sim/m1 && make)        # benches (Verilator)
 quartus/build.sh           # bitstream, on peel (Quartus Prime Lite 17.0)
+menu/build.sh              # the menu ROM (7800basic), menu/menu.bin
 ```
 
 * [docs/PLAN.md](docs/PLAN.md): conflicts found in the brief, pin budget,
