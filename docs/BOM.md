@@ -53,6 +53,21 @@ lines driven at 5 V, data both ways at 5 V, IRQ read back, cart audio (pin
 | 1 | 47 uF | | slot supply |
 | 1 | 2x20 box header | | on the same ribbon as the controls board |
 
+How the lines are buffered:
+
+| Buffer | In (3.3 V, FPGA) | Out (5 V) |
+|---|---|---|
+| U1 74AHCT541 | A0-A7 | cart A0-A7 |
+| U2 74AHCT541 | A8-A15 | cart A8-A15 |
+| U3 74AHCT541 | R/W, HALT, PHI2, DATA_OE_n | cart R/W (pin 1), HALT (pin 2), CLK2 (pin 32); the 74LVC8T245's DIR (= the 5 V R/W: high = read, cart to FPGA) and OE; 4 channels spare |
+
+All three OE inputs come from SLOT_EN (through the 74LVC1G04): slot off,
+every line to the cart high-impedance. PHI2 leaves the FPGA on a PLL
+clock-output pin; a 33 ohm series resistor at U3's CLK2 output is worth
+fitting. HALT is driven by the console like R/W; a cart that pulls HALT
+itself (AstroCart's USB loader) would fight it -- if needed, a spare U3
+channel plus a 74LVC1G17 can make HALT open-drain with a read-back.
+
 Header power: the cart's 5 V comes from JP9 pin 11 (1 A for everything on
 5 V, Table 3-18 of the C5G manual); a POKEY cart and the buffers are well
 inside that.
