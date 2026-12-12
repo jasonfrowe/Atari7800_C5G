@@ -73,7 +73,7 @@ class Sheet:
         f = dict(fields or {})
         f.setdefault("Footprint", footprint)
         f.setdefault("Datasheet", "")
-        self.items.append(self._instance(lib_id, ref, value, x, y, unit, f, pin_nums=nums))
+        self.items.append(self._instance(lib_id, ref, value, x, y, unit, f, pin_nums=sorted({p[1] for p in pins(sym)}, key=lambda n: (len(n), n))))
         self.parts.append((ref, unit, value, f))
         for (_, num, _, px, py, ang, _) in pl:
             ex, ey = x + px, y - py            # library y is up, sheet y is down
@@ -136,9 +136,16 @@ class Sheet:
                f'\t(lib_symbols\n' + "".join(libtxt) + '\t)\n' + "".join(self.items) +
                f'\t(sheet_instances\n\t\t(path "/"\n\t\t\t(page "1")\n\t\t)\n\t)\n\t(embedded_fonts no)\n)\n')
         open(path, "w").write(txt)
-        # the KiCad project next to it (KiCad fills in every other setting)
-        import json, os
+        # Let KiCad itself rewrite the file in its current format, so the
+        # editor opens it as its own and never needs to convert it.
+        import os, subprocess, json
+        cli = os.environ.get("KICAD_CLI", "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli")
+        if os.path.exists(cli):
+            subprocess.run([cli, "sch", "upgrade", "--force", path], check=True,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        # The project file is KiCad's (committed as KiCad 10 wrote it); write a
+        # stub only when there is none, and KiCad completes it on first open.
         pro = os.path.splitext(path)[0] + ".kicad_pro"
-        json.dump({"meta": {"filename": os.path.basename(pro), "version": 3},
-                   "sheets": [[self.root, "Root"]],
-                   "text_variables": {}}, open(pro, "w"), indent=2)
+        if not os.path.exists(pro):
+            json.dump({"meta": {"filename": os.path.basename(pro), "version": 3},
+                       "sheets": [[self.root, "Root"]], "text_variables": {}}, open(pro, "w"), indent=2)

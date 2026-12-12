@@ -54,6 +54,11 @@ done
 Uses the symbol libraries installed with KiCad 9/10 (`KICAD_SYMBOL_DIR`
 overrides the path).
 
+The generator finishes each schematic with `kicad-cli sch upgrade`, so the files
+in the repo are exactly what KiCad 10 saves. The `.kicad_pro` files are KiCad's
+own and the generator leaves them alone. Close the project in KiCad before
+regenerating or pulling.
+
 ## Check results (2026-12-12)
 
 - KiCad ERC: cartridge board 0 errors and 0 warnings. Controls board 0 errors and 2 warnings:
