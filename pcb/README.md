@@ -5,10 +5,10 @@ board, edit `gen/controls.py` or `gen/cart.py` and regenerate. Edits made in
 the KiCad editor are lost on the next run (moving parts around to tidy the
 sheet is fine if you stop regenerating).
 
-| Board | Schematic | PDF | Circuit described in |
+| Board | KiCad project | PDF | Circuit described in |
 |---|---|---|---|
-| Controls (M4): 2 x DB9, console switches, 3 x 74HC165 | `controls/controls.kicad_sch` | `controls/controls.pdf` | `docs/HW_CONTROLS.md` |
-| Cartridge slot (M5): 74AHCT541 x3, 74LVC245A, 74LV125A | `cart/cart.kicad_sch` | `cart/cart.pdf` | `docs/BOM.md` |
+| Controls (M4): 2 x DB9, console switches, 3 x 74HC165 | `controls/controls.kicad_pro` | `controls/controls.pdf` | `docs/HW_CONTROLS.md` |
+| Cartridge slot (M5): 74AHCT541 x3, 74LVC245A, 74LV125A | `cart/cart.kicad_pro` | `cart/cart.pdf` | `docs/BOM.md` |
 
 The ribbon header on both boards is JP9 pin for pin (DECISIONS.md D19).
 

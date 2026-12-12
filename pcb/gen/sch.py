@@ -8,7 +8,11 @@ from kicadlib import resolve, pins, dump, sval
 
 POWER = {"+3V3": "power:+3V3", "+5V": "power:+5V", "GND": "power:GND"}
 
-def U(): return str(_uuid.uuid4())
+_seq = {"name": "", "n": 0}
+def U():
+    """Repeatable UUIDs: the same generator run gives the same file."""
+    _seq["n"] += 1
+    return str(_uuid.uuid5(_uuid.NAMESPACE_URL, f"c5g7800/{_seq['name']}/{_seq['n']}"))
 
 def q(s): return '"' + str(s).replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n") + '"'
 
@@ -19,6 +23,7 @@ def fnum(v):
 class Sheet:
     def __init__(self, project, title, paper="A3"):
         self.project, self.title, self.paper = project, title, paper
+        _seq["name"], _seq["n"] = project, 0
         self.root = U()
         self.libs = {}          # lib_id -> resolved symbol
         self.items = []         # text of placed things
@@ -126,3 +131,9 @@ class Sheet:
                f'\t(lib_symbols\n' + "".join(libtxt) + '\t)\n' + "".join(self.items) +
                f'\t(sheet_instances\n\t\t(path "/"\n\t\t\t(page "1")\n\t\t)\n\t)\n\t(embedded_fonts no)\n)\n')
         open(path, "w").write(txt)
+        # the KiCad project next to it (KiCad fills in every other setting)
+        import json, os
+        pro = os.path.splitext(path)[0] + ".kicad_pro"
+        json.dump({"meta": {"filename": os.path.basename(pro), "version": 3},
+                   "sheets": [[self.root, "Root"]],
+                   "text_variables": {}}, open(pro, "w"), indent=2)
