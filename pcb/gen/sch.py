@@ -9,6 +9,11 @@ from kicadlib import resolve, pins, dump, sval
 POWER = {"+3V3": "power:+3V3", "+5V": "power:+5V", "GND": "power:GND"}
 
 _seq = {"name": "", "n": 0}
+def KU(*key):
+    """A symbol's UUID from its reference (and unit, pin), so a PCB made from
+    the schematic stays linked when parts are added or removed."""
+    return str(_uuid.uuid5(_uuid.NAMESPACE_URL, "c5g7800/" + "/".join(map(str, key))))
+
 def U():
     """Repeatable UUIDs: the same generator run gives the same file."""
     _seq["n"] += 1
@@ -43,14 +48,14 @@ class Sheet:
             props.append((k, v, False))
         out = [f'\t(symbol\n\t\t(lib_id {q(lib_id)})\n\t\t(at {fnum(x)} {fnum(y)} 0)\n\t\t(unit {unit})\n'
                f'\t\t(exclude_from_sim no)\n\t\t(in_bom {"yes" if in_bom else "no"})\n\t\t(on_board yes)\n'
-               f'\t\t(dnp no)\n\t\t(uuid {q(U())})\n']
+               f'\t\t(dnp no)\n\t\t(uuid {q(KU(self.project, ref, unit))})\n']
         for i, (k, v, shown) in enumerate(props):
             dy = -2.54 * (2 - i) if shown else 0
             hide = "" if shown else "\n\t\t\t\t(hide yes)"
             out.append(f'\t\t(property {q(k)} {q(v)}\n\t\t\t(at {fnum(x + 2.54)} {fnum(y + dy - 2.54 if shown else y)} 0)\n'
                        f'\t\t\t(effects\n\t\t\t\t(font\n\t\t\t\t\t(size 1.27 1.27)\n\t\t\t\t)\n\t\t\t\t(justify left){hide}\n\t\t\t)\n\t\t)\n')
         for n in pin_nums:
-            out.append(f'\t\t(pin {q(n)}\n\t\t\t(uuid {q(U())})\n\t\t)\n')
+            out.append(f'\t\t(pin {q(n)}\n\t\t\t(uuid {q(KU(self.project, ref, unit, n))})\n\t\t)\n')
         out.append(f'\t\t(instances\n\t\t\t(project {q(self.project)}\n\t\t\t\t(path {q("/" + self.root)}\n'
                    f'\t\t\t\t\t(reference {q(ref)})\n\t\t\t\t\t(unit {unit})\n\t\t\t\t)\n\t\t\t)\n\t\t)\n\t)\n')
         return "".join(out)

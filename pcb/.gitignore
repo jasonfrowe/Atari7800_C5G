@@ -7,3 +7,5 @@ __pycache__/
 capability_mode.json
 erc.rpt
 .history/
+~*.lck
+*.lck
