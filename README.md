@@ -25,6 +25,13 @@ python3 -c "open('/Volumes/CARD/ASTROCART/HSC.SAV','wb').write(bytes(2048))"
 python3 -c "open('/Volumes/CARD/ASTROCART/SAVEKEY.SAV','wb').write(b'\xff'*32768)"
 ```
 
+Build options:
+
+| Option | Where | Default | Values |
+|---|---|---|---|
+| `STEREO_MIX` | `rtl/console/core_wrap.sv` parameter | 2 (75/25) | eighths of each channel sent to the other side: 0 = the core's hard left/right for two-POKEY carts, 2 = 75/25, 3 = 62/38, 4 = mono (DECISIONS.md D25) |
+| `SAVE_IDLE` | `rtl/console/console.sv` parameter | FREQ/2 (0.5 s) | quiet time after a game's last HSC/SaveKey write before it is written to the card (D22) |
+
 ```bash
 (cd sim/m1 && make)        # benches (Verilator)
 quartus/build.sh           # bitstream, on peel (Quartus Prime Lite 17.0)

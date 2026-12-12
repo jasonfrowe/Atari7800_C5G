@@ -216,4 +216,4 @@ L = 3/4 L + 1/4 R and the other way round (parameter STEREO_MIX, eighths:
 0 = the core's hard panning, 4 = mono). Sound the same on both sides is
 unchanged. Cosmic Arc II in simulation: L/R correlation 0.12 -> 0.69, mean
 |L-R| halved (sim/core `make blend`). The user prefers some separation, not
-mono. LEDG4 needs nothing: with RN33 gone its pin drives no load.
+mono; 2 was heard on the board (Cosmic Arc II, HDMI) and kept. LEDG4 needs nothing: with RN33 gone its pin drives no load.

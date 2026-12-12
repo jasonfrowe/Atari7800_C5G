@@ -85,3 +85,8 @@ without macOS's ._ files, /ASTROCART/HSC.SAV and a blank SAVEKEY.SAV):
 
 Still out of reach: ROMs over 512 KB (528K images, the 1M demos such as Bad
 Apple) -- they need the LPDDR2 (roadmap).
+
+## Dual-POKEY stereo blend (2026-12-12, build 96b5559, tag stereo-1, written to flash)
+
+Cosmic Arc II (two POKEYs) over HDMI with STEREO_MIX = 2 (75/25): "perfect"
+-- the setting stays. Before, the core panned the POKEYs hard left and right.
