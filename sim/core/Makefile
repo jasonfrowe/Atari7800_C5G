@@ -18,6 +18,9 @@ build: obj_dir/Vcore_wrap obj_console/Vconsole
 
 obj_dir/Vcore_wrap: $(C)/core_wrap.sv tb_core.cpp core.f
 	verilator $(VFLAGS) -f core.f $(C)/core_wrap.sv tb_core.cpp
+# the core's own hard stereo (STEREO_MIX=0), to compare the blend with (make blend)
+obj_hard/Vcore_wrap: $(C)/core_wrap.sv tb_core.cpp core.f
+	verilator $(VFLAGS) --Mdir obj_hard -GSTEREO_MIX=0 -f core.f $(C)/core_wrap.sv tb_core.cpp
 
 # The whole console: menu (menu/menu.bin), SD card model, SRAM model
 CONSOLE_RTL = $(C)/vcart_sram.sv $(C)/menu_cart.sv $(C)/core_wrap.sv $(C)/console.sv ../../rtl/sd/sd_spi.v
@@ -92,3 +95,13 @@ saves: build
 # wait until the save is on the card
 saves-reset: obj_console_idle/Vconsole
 	$(MAKE) saves S=out/saves_reset N=700 RESETAT=$(RESETAT) BIN=obj_console_idle/Vconsole
+
+# dual-POKEY stereo: ROM= a two-POKEY game; the same frames with the core's
+# hard panning and with the blend, left/right correlation of each
+blend: obj_dir/Vcore_wrap obj_hard/Vcore_wrap
+	mkdir -p out/blend
+	WAV=out/blend/hard.raw ./obj_hard/Vcore_wrap $(ROM) $(N) out/blend > /dev/null
+	WAV=out/blend/mix.raw ./obj_dir/Vcore_wrap $(ROM) $(N) out/blend > /dev/null
+	python3 -c "import array,sys; \
+	exec('def st(f):\n a=array.array(\'h\',open(f,\'rb\').read()); l=a[0::2]; r=a[1::2]; n=len(l); ml=sum(l)/n; mr=sum(r)/n\n sl=sum((x-ml)**2 for x in l); sr=sum((y-mr)**2 for y in r); slr=sum((x-ml)*(y-mr) for x,y in zip(l,r))\n return slr/((sl*sr)**0.5 or 1), sum(abs(x-y) for x,y in zip(l,r))/n'); \
+	[print(f, 'L/R correlation %.3f, mean |L-R| %.0f' % st('out/blend/'+f+'.raw')) for f in ('hard','mix')]"

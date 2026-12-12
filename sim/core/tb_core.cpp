@@ -142,6 +142,15 @@ int main(int argc, char **argv) {
                        done, cur.lines.size(), line.size() - 1, rgb, d->pix_index, nwarm[d->pix_index]);
         }
         acrc = mix(acrc, (uint32_t)d->audio_l << 16 | d->audio_r);
+        // WAV=path: every 300th step's samples, raw signed 16-bit L/R pairs
+        {
+            static FILE *wav = getenv("WAV") ? fopen(getenv("WAV"), "wb") : nullptr;
+            static long wn = 0;
+            if (wav && ++wn % 300 == 0) {
+                int16_t lr[2] = {(int16_t)(d->audio_l ^ 0x8000), (int16_t)(d->audio_r ^ 0x8000)};
+                fwrite(lr, 2, 2, wav);
+            }
+        }
         if (d->hblank && !phb && !line.empty()) { cur.lines.push_back(line); widths[line.size()]++; line.clear(); }
         phb = d->hblank;
         if (d->vsync && !pvs) {

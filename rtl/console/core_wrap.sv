@@ -12,7 +12,13 @@
 // the right port (RIOT port A bits 3 SCL, 2 SDA), where it replaces the
 // joystick's down.
 `timescale 1ns / 1ps
-module core_wrap (
+module core_wrap #(
+	// stereo blend: eighths of each channel that go to the other side. The
+	// core pans dual-POKEY carts hard (POKEY 1 right, POKEY 2 left); 2 gives
+	// 75/25. 0 = the core's hard panning, 4 = mono. Sound that is the same on
+	// both sides (TIA, a single POKEY) is unchanged by any setting.
+	parameter int STEREO_MIX = 2
+) (
 	input  logic        clk_sys,    // 14.318 MHz
 	input  logic        clk_vid,    // 57.27 MHz, 4 x clk_sys, rising edges aligned
 	input  logic        reset,
@@ -84,6 +90,7 @@ module core_wrap (
 	input  logic  [7:0] ext_rdata
 );
 	logic [7:0] PAout, PBout, PBin, PAin;
+	logic [15:0] core_l, core_r;
 	logic        sk_sda, sk_write;
 	logic  [7:0] sk_wdata;
 	logic [14:0] sk_addr;
@@ -150,7 +157,7 @@ module core_wrap (
 		.PAL(1'b0), .pal_temp(2'd0),
 		.hsc_en(hsc_en && !sk_en), .hsc_ram_cs, .hsc_ram_dout(bk_q),
 		.dout, .cpu_ce,
-		.AUDIO_R(audio_r), .AUDIO_L(audio_l),
+		.AUDIO_R(core_r), .AUDIO_L(core_l),
 		.show_border(1'b0), .show_overscan(1'b0),
 		.bypass_bios(1'b1), .cart_present(1'b1), .tia_mode, .cpu_driver(1'b1),
 		.cart_xm, .math_en, .clk_vid,
@@ -178,4 +185,10 @@ module core_wrap (
 		.blend(1'b0), .i_read, .pix_index,
 		.ext_en, .ext_wr, .ext_rd, .ext_addr, .ext_wdata, .ext_rdata
 	);
+
+	// the stereo blend (unsigned samples, as the core gives them)
+	wire [19:0] mix_l = (20'(8 - STEREO_MIX) * core_l) + (20'(STEREO_MIX) * core_r);
+	wire [19:0] mix_r = (20'(8 - STEREO_MIX) * core_r) + (20'(STEREO_MIX) * core_l);
+	assign audio_l = mix_l[18:3];
+	assign audio_r = mix_r[18:3];
 endmodule

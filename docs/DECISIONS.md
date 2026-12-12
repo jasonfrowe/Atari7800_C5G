@@ -209,3 +209,11 @@ two from 64K down to 16K that fits above the ROM. With less than 16K left (a
 they would need the LPDDR2 (not planned yet).
 
 **D24. Menu title "ATARI 7800 C5G".**
+
+**D25. Dual-POKEY stereo blended 75/25.** The core pans two-POKEY carts
+hard (POKEY 1 right, POKEY 2 left). core_wrap blends its outputs:
+L = 3/4 L + 1/4 R and the other way round (parameter STEREO_MIX, eighths:
+0 = the core's hard panning, 4 = mono). Sound the same on both sides is
+unchanged. Cosmic Arc II in simulation: L/R correlation 0.12 -> 0.69, mean
+|L-R| halved (sim/core `make blend`). The user prefers some separation, not
+mono. LEDG4 needs nothing: with RN33 gone its pin drives no load.
