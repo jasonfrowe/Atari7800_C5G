@@ -96,5 +96,8 @@ part centres (the centre of the pin field).
 * FPC connectors: the contact side (top or bottom contacts) of the 2600+
   board's own connectors, so ours take the cables the same way up.
 * The hole diameters still marked "?".
-* Power: 12 V from an external barrel jack (the user's choice; the 2600+'s
-  USB-C is not used). How the case's power switch is used is open.
+* The slide switches' real footprint (pins and tabs), and the 2600+'s FFC
+  connectors: ours are Molex 200528 (bottom contact) as a stand-in.
+
+Power: 12 V from a barrel jack on the case (the 2600+'s USB-C is not used),
+switched on the console board by the case's power switch (D27).

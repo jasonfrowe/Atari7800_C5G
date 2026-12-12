@@ -18,12 +18,37 @@ def build(path):
              {"Note": "2x20 box header; a 40-wire ribbon with an IDC socket at each end to C5G JP9. Pins per DECISIONS.md D19"}, fp)
     for i, n in enumerate(["+5V", "+3V3", "GND", "+5V_SLOT"]):
         s.flag(n, (5 + 4 * i) * G, 14 * G)
-    C.controls(s, C.SMD, R, ox=30 * G, oy=10 * G, switches_on_board=False)
-    # console switches arrive on a header: the case's own switches, or panel ones
-    C.header(s, R("J"), "Console switches (to GND = active)", 12 * G, 120 * G,
-             {"1": "RESET", "2": "SELECT", "3": "PAUSE", "4": "MENU", "5": "LDIFF", "6": "RDIFF", "7": "GND", "8": "GND"}, 8,
-             mpn("Würth Elektronik", "61300811121") | {"Note": "RESET/SELECT/PAUSE/MENU momentary to GND; LDIFF/RDIFF closed = A. Wiring to the 2600+ switches to be decided"},
-             "Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical")
+    C.controls(s, C.SMD, R, ox=30 * G, oy=10 * G, switches_on_board=False, spare3="ASPECT")
+    # ---- the 2600+ case's top-panel switches, on 1.0 mm flat flex (docs/CASE_2600PLUS.md) ----
+    fpc = "Connector_FFC-FPC:Molex_200528-00{n}0_1x0{n}-1MP_P1.00mm_Horizontal"
+    note = ("1.0 mm FFC from the 2600+ switch board {b}. Stand-in part: check against the 2600+ board's own connector "
+            "(contact side, height) and which contact of ours meets switch-board contact 1 before ordering")
+    s.part(R("J"), "Connector_Generic_MountingPin:Conn_01x08_MountingPin", "Case POWER + COLOUR (8-way FFC)", 205 * G, 30 * G,
+           {"1": "GND", "2": "GND", "3": "PWR_SW", "4": "PWR_SW", "5": None, "6": "PAUSE", "7": "GND", "8": "GND", "MP": "GND"},
+           footprint=fpc.format(n=8), fields=mpn("Molex", "2005280080") | {"Note": note.format(b="PCB03") +
+           ". 1,2 = power common, 3,4 = on; 6 = colour (to 7,8 in COLOUR): used as PAUSE, each flip is a press"})
+    s.part(R("J"), "Connector_Generic_MountingPin:Conn_01x06_MountingPin", "Case SELECT + RESET (6-way FFC)", 205 * G, 55 * G,
+           {"1": "GND", "2": "GND", "3": "SELECT", "4": "RESET", "5": "GND", "6": "GND", "MP": "GND"},
+           footprint=fpc.format(n=6), fields=mpn("Molex", "2005280060") | {"Note": note.format(b="PCB04") +
+           ". 1,2 = select common, 3 = select; 4 = reset, 5,6 = reset common. Holding RESET ~2 s returns to the menu (RTL)"})
+    # ---- slide switches at the back edge: the 2600+'s own, moved over ----
+    for n, v in (("LDIFF", "Difficulty P1 (closed = A)"), ("RDIFF", "Difficulty P2 (closed = A)"), ("ASPECT", "Aspect 4:3 / 16:9")):
+        s.part(R("SW"), "Switch:SW_SPDT", v, (230 + 12 * ["LDIFF", "RDIFF", "ASPECT"].index(n)) * G, 30 * G,
+               {"2": n, "1": "GND", "3": None}, footprint="Button_Switch_THT:SW_Slide_SPDT_Angled_CK_OS102011MA1Q",
+               fields={"Note": "the slide switch from the 2600+ board (10.75 x 6.1 mm, knob 4.5-5 mm past the edge); "
+                               "stand-in footprint: draw the real one from the switch's pins"})
+    # ---- 12 V: case barrel jack -> P-MOSFET switched by the case POWER switch -> C5G ----
+    xh = "Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical"
+    C.header(s, R("J"), "12 V in (from the case's barrel jack)", 205 * G, 85 * G, {"1": "+12V_IN", "2": "GND"}, 2,
+             mpn("JST", "B2B-XH-A(LF)(SN)"), xh)
+    s.part(R("Q"), "Transistor_FET:DMP3099L", "DMP3099L", 217 * G, 85 * G, {"1": "PWR_GATE", "2": "+12V_IN", "3": "+12V_C5G"},
+           footprint="Package_TO_SOT_SMD:SOT-23", fields=mpn("Diodes Inc.", "DMP3099L-7") |
+           {"Note": "-30 V, -3.8 A, Vgs +-20 V; gate at -6 V when on (R divider)"})
+    C.part(s, C.SMD, "r100k", R("R"), "100k", 227 * G, 80 * G, {"1": "+12V_IN", "2": "PWR_GATE"})
+    C.part(s, C.SMD, "r100k", R("R"), "100k", 227 * G, 90 * G, {"1": "PWR_GATE", "2": "PWR_SW"})
+    C.header(s, R("J"), "12 V out (to the C5G's power jack)", 240 * G, 85 * G, {"1": "+12V_C5G", "2": "GND"}, 2,
+             mpn("JST", "B2B-XH-A(LF)(SN)"), xh)
+    s.flag("+12V_IN", 205 * G, 75 * G)
     adc_header(s, R, 12 * G, 145 * G)
     C.cart(s, C.SMD, R, ox=30 * G, oy=140 * G)
     s.text("C5G 7800 console board: controls + cartridge slot on one SMD board (SOIC, 0805/1206 hand-solder pads, SOT-23), for the 2600+ case.\n"
@@ -32,7 +57,7 @@ def build(path):
     bad = s.check()
     if bad: sys.exit(f"nets with one connection: {bad}")
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    s.write(path, comments=["2 x DB9 (two-button, paddles), switch header, 7800/2600 slot, 3 x 74HC165, 3 x 74AHCT541, 74LVC245A, 74LV125A",
+    s.write(path, comments=["2 x DB9 (two-button, paddles), case switches (FFC) + 3 slide switches, 12 V switch, 7800/2600 slot, 3 x 74HC165, 3 x 74AHCT541, 74LVC245A, 74LV125A",
                             "SMD for hand soldering; one ribbon to C5G JP9, one 5-wire lead to its analog header"])
     return s
 

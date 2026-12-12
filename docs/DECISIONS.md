@@ -171,8 +171,8 @@ the user's Atari 2600+ case (its slot guide, door openers and ports), on a
 custom PCB: controls and cartridge slot on one board (pcb/console), SMD at the
 AstroCart's hand-soldering scale (SOIC 1.27 mm, 0805, SOT-23), the same
 circuits as the through-hole boards (pcb/gen/circuits.py). One ribbon to JP9
-(all of D19), a 5-wire lead to the analog header, and a header for the
-case's console switches. The connector positions and the board outline come
+(all of D19), a 5-wire lead to the analog header, and the case's console
+switches on their own flat cables (D27). The connector positions and the board outline come
 from measuring the 2600+. The through-hole boards stay for perfboard bench
 work. In the 2600+ the console switches
 come in on two ribbon cables, one for power + colour and one for game select + reset. The
@@ -229,3 +229,20 @@ board (pcb/console) the slot is the connector taken from the 2600+ with its
 spacer (or a printed copy of the spacer); the footprint follows that
 connector once measured (pitch, row spacing, pin size, pegs, position on the
 2600+ board). The TE part stays on the through-hole bench boards.
+
+**D27. The case's own switches, its power switch, and the way back to the menu.**
+The console board takes the 2600+ case's top-panel switches on the case's
+own 1.0 mm flat cables (two FFC connectors, pinouts in
+docs/CASE_2600PLUS.md), and carries the two difficulty switches and the
+aspect switch at the back edge (the 2600+'s own slide switches, moved over).
+* COLOUR/B&W is PAUSE, as on the 2600+: it is a toggle, so the RTL turns
+  every flip into one pause press.
+* ASPECT goes to the controls chain (U3 D6, the old SPARE3) and does what
+  SW6 does on the C5G today.
+* The case's POWER switch switches the 12 V: case barrel jack -> 2-pin JST
+  XH -> P-MOSFET (DMP3099L, gate at -6 V through a 100k/100k divider when
+  the switch closes to GND) -> 2-pin JST XH -> the C5G's power jack. The
+  switch and the flat cable carry only the 60 uA of the divider.
+* No menu button on the case: holding RESET for about 2 s returns to the
+  menu; a short press is the game's RESET. The MENU input of the chain stays
+  pulled up on this board (the through-hole controls board keeps its button).

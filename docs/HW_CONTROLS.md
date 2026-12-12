@@ -79,7 +79,9 @@ that need 5 V power (auto-fire sticks, some adapters) may not work.
 ```
 
 Difficulty switches are read as levels (no toggling), so the console's
-state always matches the switch. Closed to ground = A (pro); the RTL can
+state always matches the switch. On the console board (2600+ case, D27)
+PAUSE is the case's COLOUR/B&W toggle (each flip = one press), there is no
+MENU button (hold RESET ~2 s instead), and ASPECT is a slide switch. Closed to ground = A (pro); the RTL can
 swap that in one line.
 
 ## The shift registers
@@ -91,7 +93,7 @@ Three 74HC165 (U1-U3) at 3.3 V, chained (U1 QH -> U2 SER, ...). 24 inputs:
 | up, down, left, right | 4 | 4 |
 | pin 6, pin 9, pin 5 | 3 | 3 |
 | console | RESET, SELECT, PAUSE, MENU, LEFT DIFF, RIGHT DIFF | |
-| spare | 4 (pulled up to +3V3 through 10k) | |
+| spare | 4 (pulled up to +3V3 through 10k); the console board puts ASPECT on U3 D6 | |
 
 The FPGA loads (SH/LD low), then clocks 24 bits at about 1 MHz: a full scan
 every ~30 us, far faster than any game reads its inputs. Unused 74HC165

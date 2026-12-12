@@ -1,6 +1,11 @@
 """Mouser part numbers (Mouser Canada search API, 2026-12-12), by MPN.
 mpn() fills a symbol's Mouser field from here."""
 MOUSER = {
+    "2005280080": "538-200528-0080",
+    "2005280060": "538-200528-0060",
+    "DMP3099L-7": "621-DMP3099L-7",
+    "B2B-XH-A(LF)(SN)": "306-B2BXHALFSNP",
+    "RC0805JR-07100KL": "603-RC0805JR-07100KL",
     "SN74HC165N": "595-SN74HC165N",
     "SN74AHCT541N": "595-SN74AHCT541N",
     "SN74LVC245AN": "595-SN74LVC245AN",

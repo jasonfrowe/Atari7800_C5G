@@ -60,7 +60,7 @@ SMD = {
     "lv125": ("74xx:74LVC125", "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm", mpn("Texas Instruments", "SN74LV125ADR")),
     "pnp": ("Transistor_BJT:MMBT3906", "Package_TO_SOT_SMD:SOT-23", mpn("onsemi", "MMBT3906LT1G")),
     "r1k": _r_smd("RC0805JR-071KL"), "r10k": _r_smd("RC0805JR-0710KL"), "r470k": _r_smd("RC0805JR-07470KL"),
-    "r100": _r_smd("RC0805JR-07100RL"), "r33": _r_smd("RC0805JR-0733RL"), "r4k7": _r_smd("RC0805JR-074K7L"),
+    "r100": _r_smd("RC0805JR-07100RL"), "r100k": _r_smd("RC0805JR-07100KL"), "r33": _r_smd("RC0805JR-0733RL"), "r4k7": _r_smd("RC0805JR-074K7L"),
     "r47w": _r_smd("RC2010JK-0747RL", "Resistor_SMD:R_2010_5025Metric_Pad1.40x2.65mm_HandSolder"),
     "pullnet": None,            # single 0805 pull-ups instead
     "c100n": ("Device:C", "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder", mpn("Samsung", "CL21B104KBCNNNC")),
@@ -102,13 +102,14 @@ def jp9(*maps):
 BOX_HEADER = ("Connector_IDC:IDC-Header_2x20_P2.54mm_Vertical", mpn("Würth Elektronik", "61204021621"))
 
 
-def controls(s, k, R, ox=0, oy=0, switches_on_board=True):
+def controls(s, k, R, ox=0, oy=0, switches_on_board=True, spare3="SPARE3"):
+    """spare3: the net on U3 D6 (the console board puts its ASPECT switch there)."""
     X = lambda v: ox + v * G
     Y = lambda v: oy + v * G
     # ---- shift registers, chained -> SR_DATA ----
     ins = [["A_UP_I", "A_DOWN_I", "A_LEFT_I", "A_RIGHT_I", "A_P6_I", "A_P9_I", "A_P5_I", "SPARE1"],
            ["B_UP_I", "B_DOWN_I", "B_LEFT_I", "B_RIGHT_I", "B_P6_I", "B_P9_I", "B_P5_I", "SPARE2"],
-           ["RESET_I", "SELECT_I", "PAUSE_I", "MENU_I", "LDIFF_I", "RDIFF_I", "SPARE3", "SPARE4"]]
+           ["RESET_I", "SELECT_I", "PAUSE_I", "MENU_I", "LDIFF_I", "RDIFF_I", spare3, "SPARE4"]]
     chain = [("GND", "CHAIN1"), ("CHAIN1", "CHAIN2"), ("CHAIN2", "SR_DATA")]
     for i in range(3):
         d = ins[i]
@@ -129,7 +130,7 @@ def controls(s, k, R, ox=0, oy=0, switches_on_board=True):
     # ---- 10k pull-ups to 3.3 V ----
     pull = ["A_UP", "A_DOWN", "A_LEFT", "A_RIGHT", "A_P6", "B_UP", "B_DOWN", "B_LEFT", "B_RIGHT",
             "B_P6", "RESET", "SELECT", "PAUSE", "MENU", "LDIFF", "RDIFF", "SPARE1", "SPARE2",
-            "SPARE3", "SPARE4"]
+            spare3, "SPARE4"]
     if k["pullnet"]:
         for j in range(3):
             nets = {"1": "+3V3"}
