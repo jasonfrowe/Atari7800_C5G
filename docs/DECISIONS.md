@@ -153,3 +153,10 @@ Through-hole parts (2026-12-11): the data transceiver is a 74LVC245A at
 3.3 V (5 V-tolerant inputs) instead of the 74LVC8T245, which has no DIP;
 IRQ comes in through a 74LV125A; the slot is always powered (change carts
 with the console off), so there is no load switch. Controls board: docs/HW_CONTROLS.md; parts for both: docs/BOM.md.
+
+**D20. 2600 games, display.** 2600 images load whole (menu kind 3, flag
+register $8 = $26) and the core starts in 2600 mode with detect2600's
+result; the frame buffer doubles the TIA's 160-pixel lines. No frame lock
+or triple buffering (a capture card struggled with flicker; an HDMI monitor
+shows it as a TV would). SW6 chooses 4:3 (3x3 with bars) or 16:9 (4x3).
+Launch holds the core in reset until the fire buttons are up.

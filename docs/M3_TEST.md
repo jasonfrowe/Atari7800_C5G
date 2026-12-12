@@ -56,3 +56,16 @@ demos, prototypes...).
 * CPU RESET (the board's fifth button) returns to the menu.
 
 Not yet: High Score Cart, SaveKey, 2600 images (.a26), ROMs over 384 KB.
+
+## 2600 games, launch and aspect (2026-12-11, build ccbb871, written to flash)
+
+* 2600 images (.a26, .bin) are listed and run in 2600 mode; the core's
+  bank-switch detection sees the bytes as they load. Flickering games (Juno
+  First's title, Gorf's invaders drawn every other frame) look right on an
+  HDMI monitor; the USB capture card mangles them (it is the capture, not
+  the console: the 720p output alternates frames correctly in simulation,
+  sim/core tb_hdmi).
+* Starting a game waits for the fire button to be released (it used to
+  start with the button still down).
+* SW6: 4:3 picture (960x720, 3x3) with side bars, or 16:9 full width.
+* Flash checksum 0xC44D0BEC.
