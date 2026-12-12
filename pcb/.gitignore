@@ -3,3 +3,6 @@ analysis.json
 *-backups/
 *.kicad_prl
 fp-info-cache
+__pycache__/
+capability_mode.json
+erc.rpt
