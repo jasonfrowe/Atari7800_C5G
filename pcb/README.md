@@ -1,7 +1,9 @@
 # Schematics: controls board and cartridge slot board
 
-Both schematics are **generated** by the Python scripts in `gen/`. To change a
-board, edit `gen/controls.py` or `gen/cart.py` and regenerate. Edits made in
+All three schematics are **generated** by the Python scripts in `gen/`. The circuits live in
+`gen/circuits.py` (one controls circuit, one cartridge circuit), built from a
+through-hole or an SMD parts kit. The board scripts `controls.py`, `cart.py` and `console.py`
+place them with their headers. To change a board, edit those and regenerate. Edits made in
 the KiCad editor are lost on the next run (moving parts around to tidy the
 sheet is fine if you stop regenerating).
 
@@ -9,6 +11,7 @@ sheet is fine if you stop regenerating).
 |---|---|---|---|
 | Controls (M4): 2 x DB9, console switches, 3 x 74HC165 | `controls/controls.kicad_pro` | `controls/controls.pdf` | `docs/HW_CONTROLS.md` |
 | Cartridge slot (M5): 74AHCT541 x3, 74LVC245A, 74LV125A | `cart/cart.kicad_pro` | `cart/cart.pdf` | `docs/BOM.md` |
+| **Console (SMD, for the 2600+ case):** controls + slot on one board | `console/console.kicad_pro` | `console/console.pdf` | DECISIONS.md D21 |
 
 The ribbon header (J1) on both boards is JP9 pin for pin (DECISIONS.md D19).
 There is one ribbon cable with three IDC sockets on it: C5G JP9, the controls board and the cartridge board.
@@ -42,7 +45,7 @@ carries its footprint (through-hole) and MPN.
 ```sh
 cd pcb/gen
 K=/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli
-for b in controls cart; do
+for b in controls cart console; do
   python3 $b.py ../$b/$b.kicad_sch                         # write the schematic
   $K sch erc --severity-all -o ../$b/erc.rpt ../$b/$b.kicad_sch
   $K sch export netlist -o /tmp/$b.net ../$b/$b.kicad_sch

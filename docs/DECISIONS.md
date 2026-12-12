@@ -160,3 +160,19 @@ result; the frame buffer doubles the TIA's 160-pixel lines. No frame lock
 or triple buffering (a capture card struggled with flicker; an HDMI monitor
 shows it as a TV would). SW6 chooses 4:3 (3x3 with bars) or 16:9 (4x3).
 Launch holds the core in reset until the fire buttons are up.
+
+## 2026-12-12 (boards)
+
+**D21. Paddles, and one SMD board for the 2600+ case.** The pin 5/9
+pull-downs are 470k, not 47k, so the same parts serve two-button joysticks
+and paddles; each node also feeds the C5G's LTC2308 (Analog_In0-3) through
+10k and 100 nF (docs/HW_CONTROLS.md "Paddles"). The finished console goes in
+the user's Atari 2600+ case (its slot guide, door openers and ports), on a
+custom PCB: controls and cartridge slot on one board (pcb/console), SMD at the
+AstroCart's hand-soldering scale (SOIC 1.27 mm, 0805, SOT-23), the same
+circuits as the through-hole boards (pcb/gen/circuits.py). One ribbon to JP9
+(all of D19), a 5-wire lead to the analog header, and a header for the
+case's console switches. The connector positions and the board outline come
+from measuring the 2600+. The through-hole boards stay for perfboard bench
+work. Slot: TE/AMP 2-5530843-7 (36 positions; 5/6 and 31/32 are the gaps).
+

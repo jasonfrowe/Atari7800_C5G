@@ -43,9 +43,11 @@ image `7800_circuit.png`):
                       TWOBTN_n (FPGA) -- R6 1k -- B       E -- +3V3
                                       R7 10k  B to E (keeps Q1 off while the FPGA configures)
    DB9 pin 9 (button L) --+------ 1k --------> U input   "pin 9"
-                          R8 47k to GND  (defined level with nothing plugged in)
+                          R8 470k to GND (defined level with nothing plugged in; light enough for paddles)
+                          +--- 10k ---> PADDLE (C5G analog input), 100n to GND at that end
    DB9 pin 5 (button R) --+------ 1k --------> U input   "pin 5"
-                          R9 47k to GND
+                          R9 470k to GND
+                          +--- 10k ---> PADDLE (C5G analog input), 100n to GND at that end
    DB9 pin 7 ------------ R10 100R ----- +3V3   (paddles' pot supply; 3.3 V, never 5 V)
    DB9 pin 8 ------------ GND
 ```
@@ -124,12 +126,37 @@ cartridge board) carries the header to both boards.
 * Mapping into the core: directions to RIOT port A; pin 6 to the fire latch
   (one-button mode); pins 9 and 5 to the paddle-line inputs (idump) as
   buttons; the console switches to RIOT port B.
-* Paddles later, through the LTC2308 (see "Options").
+* Paddles through the LTC2308 (see "Paddles").
+
+## Paddles
+
+A paddle is a 1M pot from pin 7 (3.3 V here) to pin 9 or pin 5. Each pin 9/5
+node already has its 470k pull-down. It also feeds the C5G's ADC (LTC2308,
+Arduino analog header) through 10k, with 100 nF to GND at the ADC end:
+
+| Connector pin (J4 TH board, J5 console board) | Signal | C5G | Atari |
+|---|---|---|---|
+| 1 | port A pin 9 | Analog_In0 | INPT0 (paddle 0) |
+| 2 | port A pin 5 | Analog_In1 | INPT1 (paddle 1) |
+| 3 | port B pin 9 | Analog_In2 | INPT2 (paddle 2) |
+| 4 | port B pin 5 | Analog_In3 | INPT3 (paddle 3) |
+| 5 | GND | a GND pin on the Arduino power header (the analog header has none) | |
+
+C5G manual Figure 3-27 (p. 54) for the header, and Table 3-23 (p. 58) for the ADC's SPI pins.
+Analog_Vref is left open, which gives a 0-4.096 V range (manual section 6).
+
+The pot and the 470k pull-down make a divider: V = 3.3 x 470k / (R + 470k).
+That is 3.3 V with the pot at 0 and 1.05 V at 1M, about 3 mV per paddle step
+(the ADC resolves 1 mV). The FPGA turns the reading back into R and gives
+the game the charge time a real paddle would. The paddle's fire button is
+the left/right direction pin, so it needs nothing extra.
+
+The 470k pull-down serves joysticks as well: a two-button press still gives
+2.9 V or more (needs 2.31 V), and an open pin reads below 0.5 V even at the
+74HC165's worst-case input leakage (needs below 0.99 V). So nothing is
+swapped between joysticks and paddles. With paddles plugged in, those
+74HC165 inputs sit at in-between voltages, which only draws a little extra
+current, and the FPGA ignores them in paddle mode.
 
 ## Options (pads, fit later)
-
-* **Paddles through the ADC:** from each pin 9 / pin 5 node, 10k to an
-  Arduino analog input (A0-A3: the LTC2308) with 100 nF to GND at the ADC
-  end, and 1M from the node to GND (with 3.3 V on pin 7: 3.3 V down to
-  1.65 V across the pot's range). Do not fit R8/R9 (47k) when using these.
 * A power LED, a second MENU button on the front.

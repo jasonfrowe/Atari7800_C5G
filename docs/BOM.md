@@ -22,7 +22,10 @@ Both boards plus the cable came to **about CAD 83** (CAD 68 without the EDAC slo
 | 2 | R26, R32 | 100 ohm, 1/4 W | Yageo CFR-25JB-52-100R | 603-CFR-25JB-52-100R | 0.14 | pin 7 supply |
 | 22 | R1-R21, R27 | 1k, 1/4 W | Yageo CFR-25JB-1K0 | 603-CFR-25JB-1K0 | 0.05 @ 10+ | 20 in series with the 74HC165 inputs, 2 on the PNP bases. CFR-25JB-52-1K is not sold, so use this number |
 | 2 | R22, R28 | 10k, 1/4 W | Yageo CFR-25JB-52-10K | 603-CFR-25JB-52-10K | 0.14 | PNP base to emitter |
-| 4 | R24, R25, R30, R31 | 47k, 1/4 W | Yageo CFR-25JB-52-47K | 603-CFR-25JB-52-47K | 0.14 | pins 5 and 9 to GND |
+| 4 | R24, R25, R30, R31 | 470k, 1/4 W | Yageo CFR-25JB-52-470K | 603-CFR-25JB-52-470K | 0.14 | pins 5 and 9 to GND; light enough for paddles (HW_CONTROLS.md "Paddles") |
+| 4 | R33-R36 | 10k, 1/4 W | Yageo CFR-25JB-52-10K | 603-CFR-25JB-52-10K | 0.14 | paddles: pin 9/5 to the ADC |
+| 4 | C5-C8 | 100 nF ceramic, radial | KEMET C320C104K5R5TA | 80-C320C104K5R | 1.38 | paddles: at the ADC end |
+| 1 | J4 | 1x5 pin header | Würth 61300511121 | 710-61300511121 | 0.37 | paddles to C5G Analog_In0-3 + GND |
 | 3 | RN1-RN3 | 10k x 9 bussed SIP-10 | Bourns 4610X-101-103LF | 652-4610X-1LF-10K | 0.68 | pull-ups |
 | 4 | SW1-SW4 | 6x6 mm tactile button | Omron B3F-1000 | 653-B3F-1000 | 0.48 | RESET, SELECT, PAUSE, MENU |
 | 2 | SW5, SW6 | slide switch SPDT | E-Switch EG1218 | 612-EG1218 | 1.04 | LEFT / RIGHT DIFFICULTY |
@@ -57,12 +60,37 @@ one end and keep the cable short.
 | 1 | R6 | 4.7k | Yageo CFR-25JB-52-4K7 | 603-CFR-25JB-52-4K7 | 0.14 | IRQ pull-up to 5 V |
 | 4 | R4, R5, R7, R8 | 10k | Yageo CFR-25JB-52-10K | 603-CFR-25JB-52-10K | 0.14 | R4 data OE to **5 V**, R5 SLOT_OE_n to 3.3 V, R7/R8 audio divider |
 | 3 | R1-R3 | 33 ohm | Yageo CFR-25JB-52-33R | 603-CFR-25JB-52-33R | 0.14 | series on CLK2, R/W, HALT |
-| 1 | C7 | 10 uF 25 V electrolytic | Panasonic ECA-1EM100 | 667-ECA-1EM100 | 0.43 | cart audio coupling |
-| 1 | C6 | 47 uF 25 V electrolytic | Panasonic ECA-1EM470 | 667-ECA-1EM470 | 0.36 | slot supply |
-| 5 | C1-C5 | 100 nF ceramic | KEMET C320C104K5R5TA | 80-C320C104K5R | 1.38 | one per IC |
+| 1 | C2 | 10 uF 25 V electrolytic | Panasonic ECA-1EM100 | 667-ECA-1EM100 | 0.43 | cart audio coupling |
+| 1 | C1 | 47 uF 25 V electrolytic | Panasonic ECA-1EM470 | 667-ECA-1EM470 | 0.36 | slot supply |
+| 5 | C3-C7 | 100 nF ceramic | KEMET C320C104K5R5TA | 80-C320C104K5R | 1.38 | one per IC |
 | 1 | J3 | 3.5 mm stereo jack | CUI SJ1-3533NG | 490-SJ1-3533NG | 2.43 | cart audio to LINE IN |
 | 1 | J1 | 2x20 box header | Würth 61204021621 | 710-61204021621 | 1.74 | to the ribbon |
 | 3 + 1 + 1 | | DIP sockets 20 / 20 / 14 | any | | | optional |
+
+## Console board: controls + cartridge slot, SMD (pcb/console, DECISIONS.md D21)
+
+This board has the same circuits as the two through-hole boards, on one SMD board for the 2600+
+case. The packages are what the AstroCart was hand-soldered with: SOIC (1.27 mm), 0805 with
+hand-solder pads (1206/1210/2010 for a few), SOT-23. All parts were in stock at Mouser on
+2026-12-12, about **CAD 36** with the ribbon (the PCB itself not included). The full list with
+references is in `bom_mouser.csv` (Board = console).
+
+| Part | Manufacturer number | Mouser # | Note |
+|---|---|---|---|
+| 74HC165, SOIC-16 x3 | Nexperia 74HC165D,653 | 771-74HC165D-T | TI SN74HC165DR is out of stock (26 weeks) |
+| 74AHCT541, SOIC-20W x3 | TI SN74AHCT541DWR | 595-SN74AHCT541DWR | |
+| 74LVC245A, SOIC-20W | Nexperia 74LVC245AD,118 | 771-74LVC245AD-T | TI's is out of stock |
+| 74LV125A, SOIC-14 | TI SN74LV125ADR | 595-SN74LV125ADR | |
+| MMBT3906, SOT-23 x2 | onsemi MMBT3906LT1G | 863-MMBT3906LT1G | pin 1 B, 2 E, 3 C (the KiCad MMBT3906 symbol) |
+| 0805 resistors: 1k x22, 10k x30, 470k x4, 100 x2, 33 x3, 4.7k | Yageo RC0805JR-07... | 603-RC0805JR-07... | individual pull-ups instead of networks |
+| 47 ohm 2010 (0.75 W) x2 | Yageo RC2010JK-0747RL | 603-RC2010JK-0747RL | pin 6 drive |
+| 100 nF 0805 x12, 10 uF 1206 x2, 47 uF 1210 | Samsung CL21B104KBCNNNC, CL31A106KAHNNNE, CL32A476KOJNNNE | 187-... | all ceramic |
+| PTC fuse 0.5 A, 1812 | Littelfuse 1812L050PR | 576-1812L050PR | slot +5 V |
+| DE-9 male, right angle x2 | Amphenol L717SDE09P1ACH | 523-L717SDE09P1ACH | footprint and position to be set from the 2600+ case |
+| slot | TE/AMP 2-5530843-7 | on hand | |
+| 2x20 box header; 1x8 (switches), 1x5 (paddles) headers | Würth 61204021621, 61300811121, 61300511121 | 710-... | |
+| 3.5 mm jack | CUI SJ1-3533NG | 490-SJ1-3533NG | cart audio to LINE IN |
+| ribbon: 2 IDC sockets + 1 ft | Amphenol 71600-040LF, 3M 3302/40 | 649-71600-040LF, 517-3302/40FT | |
 
 ### How the cartridge lines are buffered
 
