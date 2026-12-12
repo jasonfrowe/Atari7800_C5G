@@ -174,5 +174,8 @@ circuits as the through-hole boards (pcb/gen/circuits.py). One ribbon to JP9
 (all of D19), a 5-wire lead to the analog header, and a header for the
 case's console switches. The connector positions and the board outline come
 from measuring the 2600+. The through-hole boards stay for perfboard bench
-work. Slot: TE/AMP 2-5530843-7 (36 positions; 5/6 and 31/32 are the gaps).
+work. In the 2600+ the console switches
+come in on two ribbon cables, one for power + colour and one for game select + reset. The
+difficulty switches sit on the 2600+'s own PCB, so the console board has to
+carry its own difficulty switches in the same places (user measuring them). Slot: TE/AMP 2-5530843-7 (36 positions; 5/6 and 31/32 are the gaps).
 
