@@ -78,5 +78,10 @@ times a second. The tone generator only ever steps one table entry per
 sample, so these are most likely the recording path (two unrelated clocks,
 USB buffering); not proven.
 
-Still to do for milestone 1: the three HDMI audio wires ([HDMI_AUDIO_MOD.md](HDMI_AUDIO_MOD.md)), then the tone
-through HDMI and SW0 there.
+## HDMI audio (2026-12-12, build c07acf3 in flash)
+
+The three wires are on ([HDMI_AUDIO_MOD.md](HDMI_AUDIO_MOD.md)); RN33 was
+removed and the wires soldered to its bare FPGA-side pads (tacking wires to
+the fitted array bridged every time). With the console running from flash,
+game sound comes out of the HDMI jack. LEDG4-7 are dark now (no RN33).
+Milestone 1 is complete.

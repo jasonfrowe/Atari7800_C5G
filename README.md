@@ -9,8 +9,8 @@ Status: milestone 3 is complete on the board (2026-12-12, in flash): it
 boots into a menu that browses the micro SD card (FAT32) and runs 7800
 games up to 512 KB and 2600 images through the MiSTer 7800 core, with High
 Score Cart and SaveKey saves kept on the card, HDMI 720p video and line-out
-sound ([docs/M3_TEST.md](docs/M3_TEST.md)). HDMI audio waits for three wires
-([docs/HDMI_AUDIO_MOD.md](docs/HDMI_AUDIO_MOD.md)); real joysticks, console
+sound, and HDMI audio since a three-wire mod ([docs/M3_TEST.md](docs/M3_TEST.md),
+[docs/HDMI_AUDIO_MOD.md](docs/HDMI_AUDIO_MOD.md)); real joysticks, console
 switches and the cartridge slot (milestones 4 and 5) wait for the console
 board. Roadmap: [docs/PLAN.md](docs/PLAN.md) section 7.
 

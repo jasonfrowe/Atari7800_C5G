@@ -14,6 +14,14 @@ needed: the ADV7513 makes its own.
 | RN33 pin 4 (LEDG7) | H9 | **TP6** (HDMI_I2S0) | 5 |
 | GND (any ground) | | **TP3** (GND) | |
 
+* **Done this way (2026-12-12): remove RN33** and solder to its bare
+  FPGA-side pads. Tacking a wire onto the fitted array bridged it every
+  time; with it off (flood all eight pads with solder and flux, slide it
+  off, wick the pads flat) the pads take a wire easily, and the I2S lines
+  carry no LED load. LEDG4-7 stay dark afterwards. The test points are
+  labelled TP10/TP11/TP6/TP3 on top and SCLK/LRCLK/I2S0 on the bottom.
+  Check that none of the three wired pads beeps to its neighbour before
+  power-up.
 * **RN33** is the 4 x 120 ohm resistor array for LEDG4-7 (schematic sheet
   19). Pins 1-4 face the FPGA (LEDG4, 5, 6, 7), pins 8-5 face the LEDs.
   Solder to the **FPGA side (pins 2, 3, 4)**: the LED side sits at the LED's

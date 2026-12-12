@@ -25,7 +25,8 @@
 //   loaded)   LEDR4 a save is waiting or being written
 //   LEDR5 a save write failed   LEDR8 HPD   LEDR9 I2C error (sticky)
 //   LEDG0 heartbeat  LEDG1 video PLL  LEDG2 audio PLL  LEDG3 ADV7513 set up
-//   LEDG4 codec set up   LEDG5-7 I2S lines
+//   LEDG4 codec set up   LEDG5-7 I2S lines (dark on our board: RN33 removed
+//   for the HDMI audio wires)
 //
 // Reset: CPU_RESET_n (KEY4) restarts everything: back to the menu -- except
 // the core PLL and the saves' write-back (rst_cp: PLL lock only), so a High

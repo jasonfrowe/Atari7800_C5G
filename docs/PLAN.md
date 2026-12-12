@@ -176,7 +176,7 @@ test. Done-criteria are what the hardware test must show.
 
 | | State |
 |---|---|
-| M1 video and sound | done on the board (2026-12-11), except HDMI audio: waits for the user's three-wire mod ([HDMI_AUDIO_MOD.md](HDMI_AUDIO_MOD.md)); the I2S side is built and benched |
+| M1 video and sound | done on the board (2026-12-11); HDMI audio works since the three-wire mod (2026-12-12, RN33 removed: [HDMI_AUDIO_MOD.md](HDMI_AUDIO_MOD.md)) |
 | M2 core port | done (2026-12-11) |
 | M3 SD loader | done (2026-12-12, tag m3, in flash): 7800 games up to 512 KB, 2600 images, High Score Cart and SaveKey saves on the card, launch waits for fire release, 4:3/16:9 ([M3_TEST.md](M3_TEST.md)) |
 | M4 real controls | designed (D19, D21); boards: through-hole controls/cart for perfboard, and the SMD console board for the 2600+ case, being laid out by the user from the case's measurements. RTL not started (joystick shift registers, LTC2308 paddles, the 2600+ switch ribbons and difficulty switches) |
@@ -184,7 +184,7 @@ test. Done-criteria are what the hardware test must show.
 
 What is left, in order:
 
-1. HDMI audio: the user's mod, then the hardware test (M1).
+1. ~~HDMI audio~~: done 2026-12-12.
 2. Console PCB (user): 2600+ measurements, layout, order, build.
 3. M4 RTL once a board is built: joy_shift for the 74HC165 chain, the
    LTC2308 for paddles, the switch inputs; a controller test ROM.
