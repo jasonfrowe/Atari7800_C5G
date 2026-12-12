@@ -96,9 +96,16 @@ module core_wrap (
 	assign PBin[0] = ~sw_reset;
 	assign PAin[7:4] = {~joya[0], ~joya[1], ~joya[2], ~joya[3]};
 	assign PAin[3:0] = {~joyb[0], ~joyb[1], ~joyb[2], ~joyb[3]};
-	// 7800 mode: both buttons on the paddle lines, either on the latch
+	// 7800 mode: each button on its paddle line, either one on the fire
+	// latch -- except in two-button mode (the game drives RIOT port B bit 2,
+	// bit 4 for player 2, low), where pin 6 is pulled up strongly and the
+	// latch never sees a press. As the MiSTer wrapper (Atari7800.sv,
+	// joya_b2 / joyb_b2).
+	wire joya_b2 = ~PBout[2] && ~tia_en;
+	wire joyb_b2 = ~PBout[4] && ~tia_en;
 	assign idump  = tia_en ? {~joyb[5], 1'b0, ~joya[5], 1'b0} : {joyb[4], joyb[5], joya[4], joya[5]};
-	assign ilatch = tia_en ? {~joyb[4], ~joya[4]} : {~(joyb[4] || joyb[5]), ~(joya[4] || joya[5])};
+	assign ilatch[0] = joya_b2 ? 1'b1 : (tia_en ? ~joya[4] : ~(joya[4] || joya[5]));
+	assign ilatch[1] = joyb_b2 ? 1'b1 : (tia_en ? ~joyb[4] : ~(joyb[4] || joyb[5]));
 
 	Atari7800 main (
 		.clk_sys, .reset, .pause(1'b0),

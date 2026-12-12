@@ -19,6 +19,7 @@
 typedef Vcore_wrap Top;
 #include "verilated.h"
 #include <cstdio>
+#include <cstdlib>
 #include <cstdint>
 #include <cstring>
 #include <string>
@@ -113,7 +114,12 @@ int main(int argc, char **argv) {
     uint32_t vcrc = 0, acrc = 0;
     auto mix = [](uint32_t c, uint32_t v) { return (c ^ v) * 16777619u + 0x9E3779B9u; };
     std::map<size_t, int> widths;
+    // PRESS=bits:first:last -- hold joystick A bits (hex; 10 = button 1,
+    // 20 = button 2) from frame first to frame last
+    unsigned press_bits = 0; int press_a = -1, press_b = -1;
+    if (getenv("PRESS")) sscanf(getenv("PRESS"), "%x:%d:%d", &press_bits, &press_a, &press_b);
     while (done < frames) {
+        d->joya = (done >= press_a && done <= press_b) ? press_bits : 0;
         step();
         if ((vid % 4) != 1) continue;              // just after a clk_sys rise
         if (d->ce_pix && !d->hblank && !d->vblank) {
