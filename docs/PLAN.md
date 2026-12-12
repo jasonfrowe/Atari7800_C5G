@@ -231,6 +231,9 @@ test. Done-criteria are what the hardware test must show.
 
 ### M4. Real controls
 
+* Designed: [HW_CONTROLS.md](HW_CONTROLS.md), parts in [BOM.md](BOM.md),
+  header plan DECISIONS.md D19.
+
 * A small board: two DB9s, the '165s (option A) or the HSMC wiring
   (option B), pull-ups, series resistors, pot lines into the ADC, the five
   console switches.

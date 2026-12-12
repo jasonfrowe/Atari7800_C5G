@@ -117,3 +117,36 @@ console's RAM (the core's `loading`) and resets the core into the game.
 The C5G menu loads every image at SRAM 0, skips AstroCart's mapper
 settings and mirroring, refuses only ROMs over 384K, and loads no High
 Score Cart yet. Back to the menu: KEY4 (CPU_RESET_n).
+
+## 2026-12-11 (milestone 4 planning)
+
+**D19. The 2x20 header (JP9) for both external boards.** One 40-wire
+ribbon with three IDC sockets (C5G, controls board, cartridge board). S1
+and S2 on the back of the C5G must be OFF.
+
+| JP9 pin | GPIO | Signal | Board | Dir |
+|---|---|---|---|---|
+| 1 | 0 | IRQ (cart, via 74LVC1G17) | cart | in (clock-input pin) |
+| 2 | 1 | SR_CLK | controls | out |
+| 3 | 2 | SR_DATA | controls | in (clock-input pin) |
+| 4 | 3 | SR_LOAD_n | controls | out |
+| 5 | 4 | TWOBTN_A_n | controls | out |
+| 6 | 5 | TWOBTN_B_n | controls | out |
+| 7-10 | 6-9 | D0-D3 | cart | both (74LVC8T245) |
+| 11 | | +5 V | cart | |
+| 12 | | GND | both | |
+| 13-16 | 10-13 | D4-D7 | cart | both |
+| 17 | 14 | R/W | cart | out (also the transceiver's DIR, at 5 V) |
+| 18 | 15 | HALT | cart | out |
+| 19 | 16 | PHI2 (CLK2) | cart | out (PLL clock-output pin) |
+| 20 | 17 | DATA_OE_n | cart | out (through an AHCT541 channel) |
+| 21 | 18 | SLOT_EN | cart | out (slot power, buffer enables) |
+| 22-28 | 19-25 | A0-A6 | cart | out |
+| 29 | | +3.3 V | controls | |
+| 30 | | GND | both | |
+| 31-39 | 26-34 | A7-A15 | cart | out |
+| 40 | 35 | spare | | |
+
+The controls use 5 pins, the cartridge 30; 1 spare. The cartridge
+transceiver's DIR is the buffered 5 V R/W (side A on 5 V), so it costs no
+pin. Controls board: docs/HW_CONTROLS.md; parts for both: docs/BOM.md.
