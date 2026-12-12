@@ -172,6 +172,28 @@ MiSTer build took 25-107).
 Each milestone: small commits, benches pass, timing clean, then a hardware
 test. Done-criteria are what the hardware test must show.
 
+### Where things stand (2026-12-12)
+
+| | State |
+|---|---|
+| M1 video and sound | done on the board (2026-12-11), except HDMI audio: waits for the user's three-wire mod ([HDMI_AUDIO_MOD.md](HDMI_AUDIO_MOD.md)); the I2S side is built and benched |
+| M2 core port | done (2026-12-11) |
+| M3 SD loader | done (2026-12-12, tag m3, in flash): 7800 games up to 512 KB, 2600 images, High Score Cart and SaveKey saves on the card, launch waits for fire release, 4:3/16:9 ([M3_TEST.md](M3_TEST.md)) |
+| M4 real controls | designed (D19, D21); boards: through-hole controls/cart for perfboard, and the SMD console board for the 2600+ case, being laid out by the user from the case's measurements. RTL not started (joystick shift registers, LTC2308 paddles, the 2600+ switch ribbons and difficulty switches) |
+| M5 cartridge slot | designed (D19, D21: on the same console board). RTL not started (slot multiplexer, BIOS from the card, real-cart mode) |
+
+What is left, in order:
+
+1. HDMI audio: the user's mod, then the hardware test (M1).
+2. Console PCB (user): 2600+ measurements, layout, order, build.
+3. M4 RTL once a board is built: joy_shift for the 74HC165 chain, the
+   LTC2308 for paddles, the switch inputs; a controller test ROM.
+4. M5: the BIOS file on the card (never in the repository), the slot
+   multiplexer, real carts in order 48K, bankswitched, POKEY (pin 18 audio),
+   AstroCart.
+5. Later: ROMs over 512 KB through the LPDDR2 (528K images, the 1M Covox and
+   Bad Apple demos); the menu's final title (the user is choosing a name).
+
 ### M1. Video and sound bring-up
 
 * Files: `quartus/c5g.qpf/.qsf/.sdc` (pins from C5G_BOARD.md, unused pins
@@ -204,7 +226,7 @@ test. Done-criteria are what the hardware test must show.
 * Tests: whole-console bench (frame hashes), slot bench.
 * Done: mathtest green, the demos run with sound, on HDMI.
 
-### M3. SD loader (the AstroCart menu as the boot cartridge, D11)
+### M3. SD loader (the AstroCart menu as the boot cartridge, D11) -- done
 
 * The virtual cartridge powers up as an AstroCart: the menu ROM in block
   RAM, its 16K of RAM at `$4000`, the SD registers at `$0460-$046F`
@@ -218,7 +240,7 @@ test. Done-criteria are what the hardware test must show.
   MiSTer core's fields instead of AstroCart's slot configuration, and the
   "NOT SUPPORTED" list shrinks to what the core lacks (2600 ARM, D12). BIOS
   loading from the card is added (a file in a fixed place; never in the
-  repository).
+  repository). (Moved to M5, where the real BIOS is needed.)
 * Files: `rtl/sd/sd_spi.v` (from AstroCart), `rtl/slot/menu_cart.sv` (menu
   ROM/RAM, registers, loader to SRAM), `menu/` (from AstroCart, adapted),
   `tools/mkfat32.py`.
@@ -296,7 +318,7 @@ test. Done-criteria are what the hardware test must show.
    YM2151 and Minnie add-ons? (Default: keep while the block RAM allows.)
 6. Joysticks: pin 7 at 5 V or 3.3 V? How does the 7800 enable the
    two-button mode on pin 6 (needs the 7800 and Pro-Line schematics)?
-   Paddles by ADC (option A) or TIA-style RC timing (needs 4 more pins)?
+   ~~Paddles by ADC or RC timing~~: ADC (D21).
 7. ~~Soft CPU for the loader~~: decided, the AstroCart menu (D11).
 8. Cart audio: codec line-in (recommended) or the LTC2308?
 9. NTSC only, or PAL too?
