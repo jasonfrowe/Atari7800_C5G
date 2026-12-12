@@ -62,10 +62,17 @@ module framebuffer #(
     reg [16:0] second_a;
     reg [7:0]  second_d;
     wire [7:0] top = tia ? 8'd0 : TOP[7:0];
+    // One write port (a block RAM has one): every write goes through we/wa/wd,
+    // a clock after it is decided.
+    reg        we;
+    reg [16:0] wa;
+    reg [7:0]  wd;
+    always @(posedge clk_sys) if (we) fb[wa] <= wd;
     always @(posedge clk_sys) begin
         hb_d <= hblank;
         second <= 1'b0;
-        if (second) fb[second_a] <= second_d;
+        we <= 1'b0;
+        if (second) begin we <= 1'b1; wa <= second_a; wd <= second_d; end
         if (vblank) begin
             wy    <= 8'd0;
             wline <= {9'd0, top} * W;
@@ -82,13 +89,13 @@ module framebuffer #(
                 in_line <= 1'b1;
                 if (tia) begin
                     if (wx < W / 2 && {1'b0, wy} < H - top) begin
-                        fb[wline + {7'd0, wx, 1'b0}] <= pix_index;
+                        we <= 1'b1; wa <= wline + {7'd0, wx, 1'b0}; wd <= pix_index;
                         second   <= 1'b1;
                         second_a <= wline + {7'd0, wx, 1'b1};
                         second_d <= pix_index;
                     end
                 end else if (wx < W && {1'b0, wy} < H - top) begin
-                    fb[wline + {8'd0, wx}] <= pix_index;
+                    we <= 1'b1; wa <= wline + {8'd0, wx}; wd <= pix_index;
                 end
                 wx <= wx + 1'd1;
             end
