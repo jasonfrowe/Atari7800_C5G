@@ -1,57 +1,63 @@
 # Bills of materials (through-hole, for perfboard)
 
 All parts through-hole (DIP, TO-92, radial) so both boards can be built on
-perfboard; a surface-mount PCB can come later. Ordering from Mouser
-(Canada): Mouser's BOM tool and search take the manufacturer part numbers
-below directly. "Mouser #" is given where a Mouser listing was found
-(2026-12-11, stock and price not checked); everything else: search the
-manufacturer number and check the package before ordering.
+perfboard; a surface-mount PCB can come later. Ordering from Mouser Canada.
+Mouser numbers, stock and unit prices were checked with Mouser's search API on
+2026-12-12 (CAD, 1-piece price unless noted). Everything listed was in stock.
 
-`bom_mouser.csv` has the same list as a file for Mouser's BOM import.
+`bom_mouser.csv` is the order list, ready for Mouser's BOM import. It is
+**generated** from the schematics (`cd pcb/gen && python3 bom.py`), so the
+schematics, this file and the CSV agree. The part-number table is
+`pcb/gen/parts.py`.
 
-## Milestone 4: controls board (docs/HW_CONTROLS.md)
+Both boards plus the cable came to **about CAD 83** at 2026-12-12 prices, before shipping and tax.
 
-| Qty | Part | Manufacturer number | Mouser # | Notes |
-|---|---|---|---|---|
-| 3 | 74HC165 shift register, PDIP-16 | TI SN74HC165N | 595-SN74HC165N (found) | at 3.3 V |
-| 2 | 2N3906 PNP, TO-92 | onsemi 2N3906BU | search | the two-button drive (the 7800's Q6) |
-| 2 | 47 ohm, 1/2 W | Yageo CFR-50JB-52-47R | search | pin 6 drive |
-| 2 | 100 ohm, 1/4 W | Yageo CFR-25JB-52-100R | search | pin 7 supply |
-| 4 | 1k, 1/4 W | Yageo CFR-25JB-52-1K | search | PNP bases (2), spare |
-| 22 | 1k, 1/4 W | Yageo CFR-25JB-52-1K | search | series into the 74HC165 inputs (or see networks below) |
-| 2 | 10k, 1/4 W | Yageo CFR-25JB-52-10K | search | PNP base to emitter |
-| 4 | 47k, 1/4 W | Yageo CFR-25JB-52-47K | search | pins 5 and 9 to GND |
-| 3 | 10k x 9 bussed SIP-10 network | Bourns 4610X-101-103LF | search | the pull-ups (directions, pin 6, switches, spares) |
-| 4 | push button, 6x6 mm tactile, through-hole | Omron B3F-1000 | search | RESET, SELECT, PAUSE, MENU (or panel-mount buttons of your choice) |
-| 2 | slide switch SPDT, through-hole | E-Switch EG1218 | search | LEFT / RIGHT DIFFICULTY |
-| 2 | DE-9 **male**, right-angle PCB or solder-cup panel mount | choose (Mouser: "D-Sub 9 male") | | the console side is male; check the footprint fits 0.1" perfboard, or use solder-cup connectors on wires |
-| 3 | 100 nF ceramic, radial | KEMET C320C104K5R5TA | search | one per IC |
-| 1 | 10 uF 25 V electrolytic, radial | Panasonic ECA-1EM100 | search | board supply |
-| 3 | 16-pin DIP socket | any | | optional |
-| 1 | 2x20 shrouded box header, 2.54 mm | choose | | to the ribbon |
-| 3 | 2x20 IDC socket, 2.54 mm | choose | | crimped onto one cable: C5G, controls, cartridge |
-| 1 | 40-wire ribbon cable, 1.27 mm pitch | choose | | |
-| | Optional, paddles: 4 x 10k, 4 x 1M, 4 x 100 nF | Yageo CFR-25JB-52-10K / -1M, KEMET C320C104K5R5TA | | HW_CONTROLS.md "Options" |
+## Milestone 4: controls board (docs/HW_CONTROLS.md, pcb/controls)
 
-## Milestone 5: cartridge slot board (forward look, not designed yet)
+| Qty | Refs | Part | Manufacturer number | Mouser # | CAD each | Notes |
+|---|---|---|---|---|---|---|
+| 3 | U1-U3 | 74HC165 shift register, PDIP-16 | TI SN74HC165N | 595-SN74HC165N | 2.92 | at 3.3 V |
+| 2 | Q1, Q2 | 2N3906 PNP, TO-92 | onsemi 2N3906BU | 512-2N3906BU | 0.39 | the two-button drive (the 7800's Q6) |
+| 2 | R23, R29 | 47 ohm, 1/2 W | Yageo CFR-50JB-52-47R | 603-CFR-50JB-52-47R | 0.14 | pin 6 drive |
+| 2 | R26, R32 | 100 ohm, 1/4 W | Yageo CFR-25JB-52-100R | 603-CFR-25JB-52-100R | 0.14 | pin 7 supply |
+| 22 | R1-R21, R27 | 1k, 1/4 W | Yageo CFR-25JB-1K0 | 603-CFR-25JB-1K0 | 0.05 @ 10+ | 20 in series with the 74HC165 inputs, 2 on the PNP bases. CFR-25JB-52-1K is not sold, so use this number |
+| 2 | R22, R28 | 10k, 1/4 W | Yageo CFR-25JB-52-10K | 603-CFR-25JB-52-10K | 0.14 | PNP base to emitter |
+| 4 | R24, R25, R30, R31 | 47k, 1/4 W | Yageo CFR-25JB-52-47K | 603-CFR-25JB-52-47K | 0.14 | pins 5 and 9 to GND |
+| 3 | RN1-RN3 | 10k x 9 bussed SIP-10 | Bourns 4610X-101-103LF | 652-4610X-1LF-10K | 0.68 | pull-ups |
+| 4 | SW1-SW4 | 6x6 mm tactile button | Omron B3F-1000 | 653-B3F-1000 | 0.48 | RESET, SELECT, PAUSE, MENU |
+| 2 | SW5, SW6 | slide switch SPDT | E-Switch EG1218 | 612-EG1218 | 1.04 | LEFT / RIGHT DIFFICULTY |
+| 2 | J2, J3 | DE-9 **male**, solder bucket | Amphenol FCI DE09P064TXLF | 649-DE09P064TXLF | 1.54 | panel-mount and wire to the board: D-sub pin pitch (2.77 mm) does not fit perfboard |
+| 3 | C1-C3 | 100 nF ceramic, radial | KEMET C320C104K5R5TA | 80-C320C104K5R | 1.38 | one per IC |
+| 1 | C4 | 10 uF 25 V electrolytic | Panasonic ECA-1EM100 | 667-ECA-1EM100 | 0.43 | board supply |
+| 1 | J1 | 2x20 box header, 2.54 mm | Würth 61204021621 | 710-61204021621 | 1.74 | to the ribbon |
+| 3 | | 16-pin DIP socket | any | | | optional |
+| | | Optional, paddles: 4 x 10k, 4 x 1M, 4 x 100 nF | | | | HW_CONTROLS.md "Options" |
 
-| Qty | Part | Manufacturer number | Mouser # | Notes |
-|---|---|---|---|---|
-| 1 | card-edge connector, 2x16 contacts (32), 0.100" pitch, dual readout, solder tails | Sullins EBC16 series, e.g. EBC16DRXH (name by the series' pattern; check the datasheet) | search | the 7800 slot. Check row spacing for perfboard, contact style and the card thickness (1.57 mm). A replacement 7800 slot with guides is an alternative |
-| 3 | 74AHCT541 octal buffer, PDIP-20 | TI SN74AHCT541N | search (595- prefix for TI) | at 5 V: A0-A15, R/W, HALT, PHI2, data OE |
-| 1 | 74LVC245A octal transceiver, PDIP-20 | TI SN74LVC245AN | 595-SN74LVC245AN (found) | D0-D7 at 3.3 V: 5 V-tolerant inputs, 3.3 V outputs (TTL-level carts accept 2.0 V) |
-| 1 | 74LV125A quad buffer, PDIP-14 | TI SN74LV125AN | search | IRQ in at 3.3 V (5.5 V-tolerant inputs); 3 spare gates |
-| 1 | resettable fuse, 0.5 A hold, radial | Littelfuse RXEF050 | search | in the slot's +5 V |
-| 1 | 4.7k, 1/4 W | Yageo CFR-25JB-52-4K7 | search | IRQ pull-up to 5 V |
-| 2 | 10k, 1/4 W | Yageo CFR-25JB-52-10K | search | pull-ups: buffer OE (to 3.3 V), transceiver OE |
-| 4 | 33 ohm, 1/4 W | Yageo CFR-25JB-52-33R | search | series on CLK2, R/W, HALT (more if lines ring) |
-| 1 | 10 uF 25 V electrolytic | Panasonic ECA-1EM100 | search | cart audio coupling |
-| 2 | 10k, 1/4 W | Yageo CFR-25JB-52-10K | search | cart audio divider |
-| 1 | 3.5 mm stereo jack, through-hole | CUI SJ1-3533NG | search | cart audio to the C5G's LINE IN (or a cable with a plug) |
-| 5 | 100 nF ceramic, radial | KEMET C320C104K5R5TA | search | one per IC |
-| 1 | 47 uF 25 V electrolytic | Panasonic ECA-1EM470 | search | slot supply |
-| 3 + 1 + 1 | DIP sockets 20 / 20 / 14 pin | any | | optional |
-| 1 | 2x20 shrouded box header | choose | | on the ribbon |
+## The ribbon (both boards and the C5G on one cable)
+
+| Qty | Part | Manufacturer number | Mouser # | CAD each | Notes |
+|---|---|---|---|---|---|
+| 3 | 2x20 IDC socket, 2.54 mm | Amphenol FCI 71600-040LF | 649-71600-040LF | 2.98 | C5G JP9, controls, cartridge |
+| 2 ft | 40-wire rainbow ribbon, 1.27 mm | 3M 3302/40-CUT-LENGTH | 517-3302/40FT | 3.69 / ft | colour-coded wires help hand wiring. Keep the run to the cartridge board short: only pins 12 and 30 are ground |
+
+## Milestone 5: cartridge slot board (pcb/cart; forward look, not built yet)
+
+| Qty | Refs | Part | Manufacturer number | Mouser # | CAD each | Notes |
+|---|---|---|---|---|---|---|
+| 1 | J2 | card edge, 2x16 contacts, 0.100" | EDAC 305-032-520-202 | 587-305-032-520-202 | 14.72 | the 7800 slot (22 in stock). Before ordering, check the datasheet for tail row spacing (perfboard), card thickness 1.57 mm and contact numbering |
+| 3 | U1-U3 | 74AHCT541 octal buffer, PDIP-20 | TI SN74AHCT541N | 595-SN74AHCT541N | 1.86 | at 5 V: A0-A15, R/W, HALT, PHI2, data OE |
+| 1 | U4 | 74LVC245A transceiver, PDIP-20 | TI SN74LVC245AN | 595-SN74LVC245AN | 3.46 | D0-D7 at 3.3 V, 5 V-tolerant inputs |
+| 1 | U5 | 74LV125A quad buffer, PDIP-14 | TI SN74LV125AN | 595-SN74LV125AN | 1.37 | IRQ in; 3 spare gates |
+| 1 | F1 | resettable fuse 0.5 A, radial | Littelfuse RXEF050 | 650-RXEF050 | 0.63 | slot +5 V |
+| 1 | R6 | 4.7k | Yageo CFR-25JB-52-4K7 | 603-CFR-25JB-52-4K7 | 0.14 | IRQ pull-up to 5 V |
+| 4 | R4, R5, R7, R8 | 10k | Yageo CFR-25JB-52-10K | 603-CFR-25JB-52-10K | 0.14 | R4 data OE to **5 V**, R5 SLOT_OE_n to 3.3 V, R7/R8 audio divider |
+| 3 | R1-R3 | 33 ohm | Yageo CFR-25JB-52-33R | 603-CFR-25JB-52-33R | 0.14 | series on CLK2, R/W, HALT |
+| 1 | C7 | 10 uF 25 V electrolytic | Panasonic ECA-1EM100 | 667-ECA-1EM100 | 0.43 | cart audio coupling |
+| 1 | C6 | 47 uF 25 V electrolytic | Panasonic ECA-1EM470 | 667-ECA-1EM470 | 0.36 | slot supply |
+| 5 | C1-C5 | 100 nF ceramic | KEMET C320C104K5R5TA | 80-C320C104K5R | 1.38 | one per IC |
+| 1 | J3 | 3.5 mm stereo jack | CUI SJ1-3533NG | 490-SJ1-3533NG | 2.43 | cart audio to LINE IN |
+| 1 | J1 | 2x20 box header | Würth 61204021621 | 710-61204021621 | 1.74 | to the ribbon |
+| 3 + 1 + 1 | | DIP sockets 20 / 20 / 14 | any | | | optional |
 
 ### How the cartridge lines are buffered
 
@@ -64,7 +70,9 @@ manufacturer number and check the package before ordering.
 | U5 74LV125A (3.3 V) | IRQ from the cart (4.7k to 5 V) | to the FPGA |
 
 The three AHCT541s' /OE come straight from SLOT_OE_n (JP9 pin 21, 10k
-pull-up to 3.3 V so they stay off while the FPGA configures). The slot is
+pull-up to 3.3 V so they stay off while the FPGA configures). While U3 is
+off, a 10k pull-up to 5 V on its data-OE output keeps the 74LVC245A off too.
+The slot is
 always powered (through the polyfuse): change cartridges with the console
 off, as on a real 7800. PHI2 leaves the FPGA on a PLL clock-output pin.
 HALT is driven by the console, like R/W; a cart that pulls HALT itself

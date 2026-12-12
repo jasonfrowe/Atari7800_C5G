@@ -13,10 +13,7 @@ FP_CP = "Capacitor_THT:CP_Radial_D5.0mm_P2.00mm"
 FP_IDC = "Connector_IDC:IDC-Header_2x20_P2.54mm_Vertical"
 FP_JACK = "Connector_Audio:Jack_3.5mm_CUI_SJ1-3533NG_Horizontal"
 
-def mpn(man, pn, mouser=""):
-    d = {"Manufacturer": man, "MPN": pn}
-    if mouser: d["Mouser"] = mouser
-    return d
+from parts import mpn
 
 def build(path):
     s = Sheet("cart", "C5G 7800: cartridge slot board")
@@ -29,7 +26,7 @@ def build(path):
     for i in range(7):  hdr[str(22 + i)] = f"A{i}"
     for i in range(9):  hdr[str(31 + i)] = f"A{7 + i}"
     s.part("J1", "Connector_Generic:Conn_02x20_Odd_Even", "C5G JP9 (ribbon)", 15 * G, 40 * G, hdr,
-           footprint=FP_IDC, fields={"Note": "2x20 box header; pins per DECISIONS.md D19 (2-6: controls board)"})
+           footprint=FP_IDC, fields=mpn("Würth Elektronik", "61204021621") | {"Note": "2x20 box header; pins per DECISIONS.md D19 (2-6: controls board)"})
     s.flag("+5V", 5 * G, 14 * G)
     s.flag("+3V3", 9 * G, 14 * G)
     s.flag("GND", 13 * G, 14 * G)
@@ -55,7 +52,7 @@ def build(path):
         nets[str(2 + b)] = f"CD{b}"
         nets[str(18 - b)] = f"D{b}"
     s.part("U4", "74xx:74HC245", "74LVC245A", 45 * G, 72 * G, nets, footprint=FP_DIP20,
-           fields=mpn("Texas Instruments", "SN74LVC245AN", "595-SN74LVC245AN") |
+           fields=mpn("Texas Instruments", "SN74LVC245AN") |
                   {"Note": "74HC245 symbol, same pinout; the part is the 74LVC245A (5 V-tolerant inputs)"})
     # ---- U5: IRQ in through gate A; B-D disabled ----
     lv = mpn("Texas Instruments", "SN74LV125AN") | {"Note": "74LVC125 symbol, same pinout; the part is the 74LV125A"}
@@ -83,7 +80,7 @@ def build(path):
             "22": "CA4", "23": "CA3", "24": "CA2", "25": "CA1", "26": "CA0", "27": "CD0", "28": "CD1",
             "29": "CD2", "30": "GND", "31": "CIRQ", "32": "CCLK2"}
     s.part("J2", "Connector_Generic:Conn_02x16_Top_Bottom", "7800 cartridge slot", 150 * G, 50 * G, slot,
-           fields=mpn("Sullins", "EBC16DRXH") | {"Note": "2x16 card edge, 0.100 in; pins numbered as the Atari slot (1-16 one side, 17-32 the other): check against the connector's datasheet"})
+           fields=mpn("EDAC", "305-032-520-202") | {"Note": "2x16 card edge, 0.100 in, EDAC 305 series (check tail row spacing for perfboard); pins numbered as the Atari slot (1-16 one side, 17-32 the other): check against the connector's datasheet"})
     # slot supply
     s.part("F1", "Device:Polyfuse", "0.5A", 125 * G, 58 * G, {"1": "+5V", "2": "+5V_SLOT"},
            footprint="Fuse:Fuse_Bourns_MF-RHT050", fields=mpn("Littelfuse", "RXEF050") | {"Note": "radial PTC; footprint of the similar Bourns MF-RHT050: check lead spacing against the RXEF050 datasheet"})

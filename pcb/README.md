@@ -47,5 +47,5 @@ overrides the path).
     keep the cartridge ribbon short.
 - Substitute symbols, same pinout: 74HC245 for the 74LVC245A, 74LVC125 for
   the 74LV125A. The real part is in each symbol's MPN field.
-- To check against the parts' datasheets before ordering: the slot connector's pin
+- To check against the datasheets before ordering: the EDAC 305-032-520-202 slot (tail row spacing, contact numbering --
   numbering (J2 uses Atari's 1-32 numbering), and the RXEF050 polyfuse lead spacing.

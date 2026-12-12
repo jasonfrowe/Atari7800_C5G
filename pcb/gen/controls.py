@@ -16,12 +16,9 @@ FP_IDC = "Connector_IDC:IDC-Header_2x20_P2.54mm_Vertical"
 FP_SW = "Button_Switch_THT:SW_PUSH_6mm"
 FP_SLIDE = "Button_Switch_THT:SW_Slide_SPDT_Straight_CK_OS102011MS2Q"
 
-def mpn(man, pn, mouser=""):
-    d = {"Manufacturer": man, "MPN": pn}
-    if mouser: d["Mouser"] = mouser
-    return d
+from parts import mpn
 
-R_1K = mpn("Yageo", "CFR-25JB-52-1K")
+R_1K = mpn("Yageo", "CFR-25JB-1K0")
 R_10K = mpn("Yageo", "CFR-25JB-52-10K")
 R_47K = mpn("Yageo", "CFR-25JB-52-47K")
 R_100 = mpn("Yageo", "CFR-25JB-52-100R")
@@ -35,7 +32,7 @@ def build(path):
     hdr.update({"2": "SR_CLK", "3": "SR_DATA", "4": "SR_LOAD_N", "5": "TWOBTN_A_N", "6": "TWOBTN_B_N",
                 "12": "GND", "30": "GND", "29": "+3V3"})
     s.part("J1", "Connector_Generic:Conn_02x20_Odd_Even", "C5G JP9 (ribbon)", 15 * G, 30 * G, hdr,
-           footprint=FP_IDC, fields={"Note": "2x20 box header; pins per DECISIONS.md D19"})
+           footprint=FP_IDC, fields=mpn("Würth Elektronik", "61204021621") | {"Note": "2x20 box header; pins per DECISIONS.md D19"})
     s.flag("+3V3", 5 * G, 14 * G)
     s.flag("GND", 9 * G, 14 * G)
 
@@ -52,7 +49,7 @@ def build(path):
                 "10": chain[u][0], "9": chain[u][1],
                 "11": d[0], "12": d[1], "13": d[2], "14": d[3], "3": d[4], "4": d[5], "5": d[6], "6": d[7]}
         s.part(u, "74xx:74HC165", "74HC165", (45 + 25 * i) * G, 30 * G, nets, footprint=FP_DIP16,
-               fields=mpn("Texas Instruments", "SN74HC165N", "595-SN74HC165N"))
+               fields=mpn("Texas Instruments", "SN74HC165N"))
         s.part(f"C{i + 1}", "Device:C", "100n", (45 + 25 * i) * G, 52 * G, {"1": "+3V3", "2": "GND"},
                footprint=FP_C, fields=mpn("KEMET", "C320C104K5R5TA"))
     s.part("C4", "Device:C_Polarized", "10u", 110 * G, 52 * G, {"1": "+3V3", "2": "GND"},
@@ -94,7 +91,7 @@ def build(path):
         de9 = {"1": f"{port}_UP", "2": f"{port}_DOWN", "3": f"{port}_LEFT", "4": f"{port}_RIGHT",
                "5": f"{port}_P5", "6": f"{port}_P6", "7": f"{port}_P7", "8": "GND", "9": f"{port}_P9"}
         s.part(f"J{k + 2}", "Connector:DE9_Pins", f"Joystick {port} (DE-9 male)", x0 + 62 * G, y0, de9,
-               footprint=FP_DE9, fields={"Note": "DE-9 male (pins), console side"})
+               footprint=FP_DE9, fields=mpn("Amphenol FCI", "DE09P064TXLF") | {"Note": "DE-9 male, solder bucket: panel-mounted and wired to the board (2.77 mm pitch does not fit perfboard); footprint is a stand-in"})
 
     # ---- console switches ----
     for i, n in enumerate(["RESET", "SELECT", "PAUSE", "MENU"]):

@@ -1,25 +1,30 @@
-Board,Qty,Manufacturer,Manufacturer Part Number,Mouser Part Number,Description
-controls,3,Texas Instruments,SN74HC165N,595-SN74HC165N,8-bit parallel-load shift register PDIP-16
-controls,2,onsemi,2N3906BU,,PNP transistor TO-92
-controls,2,Yageo,CFR-50JB-52-47R,,47 ohm 1/2 W carbon film
-controls,2,Yageo,CFR-25JB-52-100R,,100 ohm 1/4 W carbon film
-controls,26,Yageo,CFR-25JB-52-1K,,1k 1/4 W carbon film
-controls,2,Yageo,CFR-25JB-52-10K,,10k 1/4 W carbon film
-controls,4,Yageo,CFR-25JB-52-47K,,47k 1/4 W carbon film
-controls,3,Bourns,4610X-101-103LF,,10k x9 bussed resistor network SIP-10
-controls,4,Omron,B3F-1000,,tactile switch 6x6 mm through-hole
-controls,2,E-Switch,EG1218,,slide switch SPDT through-hole
-controls,3,KEMET,C320C104K5R5TA,,100 nF 50 V ceramic radial
-controls,1,Panasonic,ECA-1EM100,,10 uF 25 V electrolytic radial
-cart,3,Texas Instruments,SN74AHCT541N,,octal buffer 3-state PDIP-20 (5 V)
-cart,1,Texas Instruments,SN74LVC245AN,595-SN74LVC245AN,octal transceiver PDIP-20 (3.3 V; 5 V tolerant)
-cart,1,Texas Instruments,SN74LV125AN,,quad buffer 3-state PDIP-14
-cart,1,Littelfuse,RXEF050,,PTC resettable fuse 0.5 A hold radial
-cart,1,Yageo,CFR-25JB-52-4K7,,4.7k 1/4 W carbon film
-cart,4,Yageo,CFR-25JB-52-10K,,10k 1/4 W carbon film
-cart,4,Yageo,CFR-25JB-52-33R,,33 ohm 1/4 W carbon film
-cart,1,Panasonic,ECA-1EM100,,10 uF 25 V electrolytic radial
-cart,1,Panasonic,ECA-1EM470,,47 uF 25 V electrolytic radial
-cart,1,CUI Devices,SJ1-3533NG,,3.5 mm stereo jack through-hole
-cart,5,KEMET,C320C104K5R5TA,,100 nF 50 V ceramic radial
-cart,1,Sullins,EBC16DRXH,,card edge 2x16 0.100 in dual readout (check the datasheet)
+Board,Qty,Refs,Value,Manufacturer,Manufacturer Part Number,Mouser Part Number
+controls,1,J1,C5G JP9 (ribbon),Würth Elektronik,61204021621,710-61204021621
+controls,3,U1 U2 U3,74HC165,Texas Instruments,SN74HC165N,595-SN74HC165N
+controls,3,C1 C2 C3,100n,KEMET,C320C104K5R5TA,80-C320C104K5R
+controls,1,C4,10u,Panasonic,ECA-1EM100,667-ECA-1EM100
+controls,22,R1 R2 R3 R4 R5 R6 R7 R8 R9 R10 R11 R12 R13 R14 R15 R16 R17 R18 R19 R20 R21 R27,1k,Yageo,CFR-25JB-1K0,603-CFR-25JB-1K0
+controls,3,RN1 RN2 RN3,10k,Bourns,4610X-101-103LF,652-4610X-1LF-10K
+controls,2,Q1 Q2,2N3906,onsemi,2N3906BU,512-2N3906BU
+controls,2,R22 R28,10k,Yageo,CFR-25JB-52-10K,603-CFR-25JB-52-10K
+controls,2,R23 R29,47 1/2W,Yageo,CFR-50JB-52-47R,603-CFR-50JB-52-47R
+controls,4,R24 R25 R30 R31,47k,Yageo,CFR-25JB-52-47K,603-CFR-25JB-52-47K
+controls,2,R26 R32,100,Yageo,CFR-25JB-52-100R,603-CFR-25JB-52-100R
+controls,2,J2 J3,Joystick A (DE-9 male) / Joystick B (DE-9 male),Amphenol FCI,DE09P064TXLF,649-DE09P064TXLF
+controls,4,SW1 SW2 SW3 SW4,RESET / SELECT / PAUSE / MENU,Omron,B3F-1000,653-B3F-1000
+controls,2,SW5 SW6,LDIFF (closed = A) / RDIFF (closed = A),E-Switch,EG1218,612-EG1218
+cart,1,J1,C5G JP9 (ribbon),Würth Elektronik,61204021621,710-61204021621
+cart,3,U1 U2 U3,74AHCT541,Texas Instruments,SN74AHCT541N,595-SN74AHCT541N
+cart,1,U4,74LVC245A,Texas Instruments,SN74LVC245AN,595-SN74LVC245AN
+cart,1,U5,74LV125A,Texas Instruments,SN74LV125AN,595-SN74LV125AN
+cart,3,R1 R2 R3,33,Yageo,CFR-25JB-52-33R,603-CFR-25JB-52-33R
+cart,4,R4 R5 R7 R8,10k,Yageo,CFR-25JB-52-10K,603-CFR-25JB-52-10K
+cart,1,R6,4.7k,Yageo,CFR-25JB-52-4K7,603-CFR-25JB-52-4K7
+cart,1,J2,7800 cartridge slot,EDAC,305-032-520-202,587-305-032-520-202
+cart,1,F1,0.5A,Littelfuse,RXEF050,650-RXEF050
+cart,1,C6,47u,Panasonic,ECA-1EM470,667-ECA-1EM470
+cart,1,C7,10u,Panasonic,ECA-1EM100,667-ECA-1EM100
+cart,1,J3,Cart audio to LINE IN,CUI Devices,SJ1-3533NG,490-SJ1-3533NG
+cart,5,C1 C2 C3 C4 C5,100n,KEMET,C320C104K5R5TA,80-C320C104K5R
+cable,3,,"2x20 IDC socket, 2.54 mm: C5G JP9, controls, cartridge (one cable)",Amphenol FCI,71600-040LF,649-71600-040LF
+cable,2,,"40-wire rainbow ribbon, 1.27 mm, per foot",3M,3302/40-CUT-LENGTH,517-3302/40FT
