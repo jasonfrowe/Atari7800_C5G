@@ -89,17 +89,22 @@ module menu_cart #(
     initial $readmemh(MENU_HEX, rom);
     always @(posedge clk) cart_data <= rom[cart_addr[14:0]];
 
-    // RAM: port A the core, port B the SD sector buffer
-    (* ramstyle = "M10K" *) reg [7:0] ram [0:16383];
+    // RAM: port A the core, port B the SD sector buffer. Quartus' true
+    // dual-port template: each port reads and writes on its own.
+    (* ramstyle = "M10K, no_rw_check" *) reg [7:0] ram [0:16383];
     reg        buf_we;
     reg [8:0]  buf_addr;
     reg [7:0]  buf_data;
+    /* verilator lint_off UNUSEDSIGNAL */
+    reg [7:0]  buf_q;
+    /* verilator lint_on UNUSEDSIGNAL */
     always @(posedge clk) begin
         if (cartram_wr && menu_mode) ram[cartram_addr[13:0]] <= cartram_wrdata;
         cartram_data <= ram[cartram_addr[13:0]];
     end
     always @(posedge clk) begin
         if (buf_we) ram[{5'd0, buf_addr}] <= buf_data;
+        buf_q <= ram[{5'd0, buf_addr}];
     end
 
     // ---- SD card ------------------------------------------------------------
