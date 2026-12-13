@@ -2291,205 +2291,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Connector_Audio:AudioJack3"
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "J"
-				(at 0 8.89 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "AudioJack3"
-				(at 0 6.35 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Audio Jack, 3 Poles (Stereo / TRS)"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "audio jack receptacle stereo headphones phones TRS connector"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "Jack*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "AudioJack3_0_1"
-				(rectangle
-					(start -5.08 -5.08)
-					(end -6.35 -2.54)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type outline)
-					)
-				)
-				(polyline
-					(pts
-						(xy -1.905 -2.54) (xy -1.27 -3.175) (xy -0.635 -2.54) (xy -0.635 0) (xy 2.54 0)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 -2.54) (xy 0.635 -3.175) (xy 1.27 -2.54) (xy 2.54 -2.54)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(rectangle
-					(start 2.54 3.81)
-					(end -5.08 -5.08)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(polyline
-					(pts
-						(xy 2.54 2.54) (xy -2.54 2.54) (xy -2.54 -2.54) (xy -3.175 -3.175) (xy -3.81 -2.54)
-					)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "AudioJack3_1_1"
-				(pin passive line
-					(at 5.08 0 180)
-					(length 2.54)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "R"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 5.08 2.54 180)
-					(length 2.54)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "S"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 5.08 -2.54 180)
-					(length 2.54)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "T"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "Connector_Generic:Conn_01x02"
 			(pin_names
 				(offset 1.016)
@@ -2638,6 +2439,193 @@
 						)
 					)
 					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Connector_Generic:Conn_01x03"
+			(pin_names
+				(offset 1.016)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at 0 5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Conn_01x03"
+				(at 0 -5.08 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Connector*:*_1x??_*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Conn_01x03_1_1"
+				(rectangle
+					(start -1.27 3.81)
+					(end 1.27 -3.81)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(rectangle
+					(start -1.27 2.667)
+					(end 0 2.413)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 0.127)
+					(end 0 -0.127)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start -1.27 -2.413)
+					(end 0 -2.667)
+					(stroke
+						(width 0.1524)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 2.54 0)
+					(length 3.81)
+					(name "Pin_1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 3.81)
+					(name "Pin_2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -5.08 -2.54 0)
+					(length 3.81)
+					(name "Pin_3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -7764,12 +7752,12 @@
 		(uuid "f7c46420-bc33-583e-9dd5-9e19be23b74b")
 	)
 	(label "AUD_OUT"
-		(at 398.78 556.26 0)
+		(at 388.62 553.72 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify right bottom)
 		)
 		(uuid "00290a25-9ff8-5dfa-8bba-26a0fb351a84")
 	)
@@ -7794,12 +7782,12 @@
 		(uuid "062e07ac-f733-52ff-90af-512cd6d4106c")
 	)
 	(label "AUD_OUT"
-		(at 398.78 553.72 0)
+		(at 388.62 551.18 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify left bottom)
+			(justify right bottom)
 		)
 		(uuid "065324ba-9408-51f7-a164-370b9c3b94e6")
 	)
@@ -23562,7 +23550,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 398.78 551.18 0)
+		(at 388.62 556.26 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -23572,7 +23560,7 @@
 		(dnp no)
 		(uuid "836c584f-f408-5391-96d7-9dd9cad242d8")
 		(property "Reference" "#PWR112"
-			(at 401.32 551.18 0)
+			(at 391.16 556.26 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23584,7 +23572,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 401.32 546.1 0)
+			(at 391.16 551.18 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -23595,7 +23583,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 401.32 551.18 0)
+			(at 391.16 556.26 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23607,7 +23595,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 401.32 551.18 0)
+			(at 391.16 556.26 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -23619,7 +23607,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 398.78 551.18 0)
+			(at 388.62 556.26 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -30460,7 +30448,7 @@
 		)
 	)
 	(symbol
-		(lib_id "Connector_Audio:AudioJack3")
+		(lib_id "Connector_Generic:Conn_01x03")
 		(at 393.7 553.72 0)
 		(unit 1)
 		(body_style 1)
@@ -30481,7 +30469,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "Cart audio to LINE IN"
+		(property "Value" "Cart audio to LINE IN (L, R, GND)"
 			(at 396.24 548.64 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -30492,7 +30480,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Connector_Audio:Jack_3.5mm_CUI_SJ1-3533NG_Horizontal"
+		(property "Footprint" "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
 			(at 396.24 553.72 0)
 			(hide yes)
 			(show_name no)
@@ -30526,7 +30514,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "CUI Devices"
+		(property "Manufacturer" "Würth Elektronik"
 			(at 396.24 553.72 0)
 			(hide yes)
 			(show_name no)
@@ -30538,7 +30526,7 @@
 				(justify left)
 			)
 		)
-		(property "MPN" "SJ1-3533NG"
+		(property "MPN" "61300311121"
 			(at 396.24 553.72 0)
 			(hide yes)
 			(show_name no)
@@ -30550,7 +30538,7 @@
 				(justify left)
 			)
 		)
-		(property "Mouser" "490-SJ1-3533NG"
+		(property "Mouser" "710-61300311121"
 			(at 396.24 553.72 0)
 			(hide yes)
 			(show_name no)
@@ -30562,14 +30550,26 @@
 				(justify left)
 			)
 		)
-		(pin "R"
-			(uuid "3d66ff95-2ebc-5dd3-ab0a-fd013aa3bbb0")
+		(property "Note" "to the C5G LINE IN by a short lead to a 3.5 mm plug: 1 = tip, 2 = ring, 3 = sleeve. Mount on the back (toward the C5G)"
+			(at 396.24 553.72 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
 		)
-		(pin "S"
-			(uuid "54342333-0239-5ce1-8d16-cca25ad34a73")
+		(pin "1"
+			(uuid "3beaa48f-cecc-5efc-a538-052a895b4381")
 		)
-		(pin "T"
-			(uuid "34c40d7f-f931-55e4-a523-0edcf6bf6c3f")
+		(pin "2"
+			(uuid "1b9fcc9a-b3de-5a19-a161-b3c7ac02b414")
+		)
+		(pin "3"
+			(uuid "0db3ced0-4c49-5feb-8e69-544fff676eeb")
 		)
 		(instances
 			(project "console"

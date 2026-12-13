@@ -73,6 +73,8 @@ SMD = {
                      {"Note": "the 2600+ board's own joystick connector, moved over (it fits the case's openings); footprint pcb/lib/C5G.pretty"}),
     "slot_fp": "C5G:Atari_Cart_Slot_2x18_P2.54mm_Row5.08mm",
     "jack": TH["jack"],
+    "audio_hdr": ("Connector_Generic:Conn_01x03", "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
+                  mpn("Würth Elektronik", "61300311121") | {"Note": "to the C5G LINE IN by a short lead to a 3.5 mm plug: 1 = tip, 2 = ring, 3 = sleeve. Mount on the back (toward the C5G)"}),
     "push": None, "slide": None,  # console switches come in on a header (the case's own switches)
 }
 
@@ -244,7 +246,10 @@ def cart(s, k, R, ox=0, oy=0):
     part(s, k, "c10u", R("C"), "10u", X(100), Y(75), {"1": "CAUDIO", "2": "AUD_AC"})
     part(s, k, "r10k", R("R"), "10k", X(107), Y(75), {"1": "AUD_AC", "2": "AUD_OUT"})
     part(s, k, "r10k", R("R"), "10k", X(114), Y(75), {"1": "AUD_OUT", "2": "GND"})
-    part(s, k, "jack", R("J"), "Cart audio to LINE IN", X(125), Y(78), {"T": "AUD_OUT", "R": "AUD_OUT", "S": "GND"})
+    if "audio_hdr" in k:   # the console board: a header and a lead, not a jack (the C5G sits right under it)
+        part(s, k, "audio_hdr", R("J"), "Cart audio to LINE IN (L, R, GND)", X(125), Y(78), {"1": "AUD_OUT", "2": "AUD_OUT", "3": "GND"})
+    else:
+        part(s, k, "jack", R("J"), "Cart audio to LINE IN", X(125), Y(78), {"T": "AUD_OUT", "R": "AUD_OUT", "S": "GND"})
     # decoupling
     for i, sup in enumerate(["+5V", "+5V", "+5V", "+3V3", "+3V3"]):
         part(s, k, "c100n", R("C"), "100n", X(30 + 10 * i), Y(85), {"1": sup, "2": "GND"})

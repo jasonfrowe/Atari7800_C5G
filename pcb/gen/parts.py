@@ -1,6 +1,7 @@
 """Mouser part numbers (Mouser Canada search API, 2026-12-12), by MPN.
 mpn() fills a symbol's Mouser field from here."""
 MOUSER = {
+    "61300311121": "710-61300311121",
     "2005280080": "538-200528-0080",
     "2005280060": "538-200528-0060",
     "DMP3099L-7": "621-DMP3099L-7",
