@@ -38,6 +38,10 @@ part centres (the centre of the pin field).
 | FPC connector, 8 contacts: power + colour (from the case's top switches) | 19.3 | 26.5 | |
 | FPC connector, 6 contacts: select + reset | 182.2 | 26.9 | |
 
+* Cartridge pin order, seen from the top of the board with the back edge
+  up: pin 1 at the top right; the back row runs 1-16 right to left, the
+  front row 32-17 (pin n faces 33-n). Footprint C5G:Atari_Cart_Slot_7800,
+  placed at rotation 0.
 * Cartridge: the connector stands on a separate ~10 mm spacer with 1/2"
   (~13 mm) tails; the top of the slot is ~23 mm above the board (D26).
 * DE-9s: right-angle, the shell ~2.85 mm past the board edge. The footprint
