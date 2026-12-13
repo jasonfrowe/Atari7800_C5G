@@ -86,5 +86,5 @@ regenerating or pulling.
   the 74LV125A. The real part is in each symbol's MPN field.
 - To check against the datasheet before ordering: the RXEF050 polyfuse lead spacing. The DE-9s are solder-bucket parts wired
   from a panel, so their footprint is a stand-in.
-- Order list: `python3 bom.py` writes docs/bom_mouser.csv from both schematics
+- Order list: `python3 bom.py` writes docs/bom_mouser.csv for all three boards (the console from its hand-edited schematic)
   (Mouser numbers are in `parts.py`).

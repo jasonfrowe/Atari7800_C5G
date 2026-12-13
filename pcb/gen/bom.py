@@ -1,13 +1,34 @@
-"""docs/bom_mouser.csv from both generated schematics (+ the ribbon cable)."""
-import csv, sys, tempfile, os
-import controls, cart, console
+"""docs/bom_mouser.csv: the two generated bench schematics, and the console board
+from its hand-edited schematic (pcb/console/console.kicad_sch, read through KiCad's
+netlist export, so the list follows the file as edited), plus the ribbon cables.
+Console parts without an MPN on a C5G: footprint are moved over from the 2600+ board."""
+import csv, sys, tempfile, os, subprocess
+import xml.etree.ElementTree as ET
+import controls, cart
 from parts import CABLE, MOUSER
 rows = {}
 tmp = tempfile.mkdtemp()
-for board, mod in (("controls", controls), ("cart", cart), ("console", console)):
-    s = mod.build(os.path.join(tmp, board + ".kicad_sch"))
+CLI = os.environ.get("KICAD_CLI", "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli")
+
+def console_parts():
+    here = os.path.dirname(os.path.abspath(__file__))
+    net = os.path.join(tmp, "console.xml")
+    subprocess.run([CLI, "sch", "export", "netlist", "--format", "kicadxml", "-o", net,
+                    os.path.join(here, "../console/console.kicad_sch")], check=True,
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for c in ET.parse(net).getroot().iter("comp"):
+        f = {e.get("name"): (e.text or "") for e in c.iter("field")}
+        fp = c.findtext("footprint") or ""
+        if not f.get("MPN") and fp.startswith("C5G:"):
+            f |= {"Manufacturer": "(from the 2600+ board)", "Mouser": "reused"}
+        yield c.get("ref"), 1, c.findtext("value"), f
+
+for board, parts in (("controls", None), ("cart", None), ("console", console_parts())):
+    if parts is None:
+        parts = {"controls": controls, "cart": cart}[board].build(os.path.join(tmp, board + ".kicad_sch")).parts
     seen = set()
-    for ref, unit, value, f in s.parts:
+    for ref, unit, value, f in parts:
+        if ref.startswith("#"): continue
         if ref in seen or f.get("OnHand"): continue   # multi-unit parts once; skip parts already on hand
         seen.add(ref)
         key = (board, f.get("MPN", ""))
