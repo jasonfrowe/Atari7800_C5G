@@ -71,7 +71,7 @@ SMD = {
             mpn("Amphenol", "L717SDE09P1ACH") | {"Note": "DE-9 male, right angle. Position and footprint to be set against the 2600+ case and the connector's datasheet"}),
     "de9_2600plus": ("Connector:DE9_Pins", "C5G:DE9_Male_RightAngle_2600plus",
                      {"Note": "the 2600+ board's own joystick connector, moved over (it fits the case's openings); footprint pcb/lib/C5G.pretty"}),
-    "slot_fp": "C5G:Atari_Cart_Slot_2x18_P2.54mm_Row5.08mm",
+    "slot_fp": "C5G:Atari_Cart_Slot_7800",
     "jack": TH["jack"],
     "audio_hdr": ("Connector_Generic:Conn_01x03", "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
                   mpn("Würth Elektronik", "61300311121") | {"Note": "to the C5G LINE IN by a short lead to a 3.5 mm plug: 1 = tip, 2 = ring, 3 = sleeve. Mount on the back (toward the C5G)"}),
@@ -235,10 +235,15 @@ def cart(s, k, R, ox=0, oy=0):
         c = col_a(n) if n <= 16 else col_a(33 - n)
         conn[str(2 * c - 1 if n <= 16 else 2 * c)] = net
     assert all(conn[p] is None for p in ("5", "6", "31", "32")) and sum(v is not None for v in conn.values()) == 32
-    s.part(R("J"), "Connector_Generic:Conn_02x18_Odd_Even", "7800 cartridge slot (TE 2-5530843-7)", X(135), Y(40), conn,
-           footprint=k.get("slot_fp", "Connector_PinHeader_2.54mm:PinHeader_2x18_P2.54mm_Vertical"),
-           fields=mpn("TE Connectivity", "2-5530843-7") | {"OnHand": "yes",
-                  "Note": "36-position card edge, 0.100 in; odd row = Atari pins 1-16 (R/W end at pin 1), even row = 17-32; 5/6 and 31/32 are the slot's gaps. Footprint is a stand-in. Mark which side the cartridge label faces"})
+    if k.get("slot_fp"):   # the console board: Atari pin numbers on the symbol and footprint (pcb/lib)
+        atari = {str(n): net for n, net in slot.items()} | {g: None for g in ("G1", "G2", "G3", "G4")}
+        s.part(R("J"), "C5G:Atari_Cart_Slot_7800", "7800 cartridge slot (2600+ connector)", X(135), Y(40), atari,
+               footprint=k["slot_fp"], fields={"Note": "the 2600+ board's own slot connector on its spacer (D26). Atari pin numbers: pin n faces 33-n; G1-G4 = unused positions"})
+    else:
+        s.part(R("J"), "Connector_Generic:Conn_02x18_Odd_Even", "7800 cartridge slot (TE 2-5530843-7)", X(135), Y(40), conn,
+               footprint="Connector_PinHeader_2.54mm:PinHeader_2x18_P2.54mm_Vertical",
+               fields=mpn("TE Connectivity", "2-5530843-7") | {"OnHand": "yes",
+                      "Note": "36-position card edge, 0.100 in; odd row = Atari pins 1-16 (R/W end at pin 1), even row = 17-32; 5/6 and 31/32 are the slot's gaps. Footprint is a stand-in. Mark which side the cartridge label faces"})
     # slot supply
     part(s, k, "fuse", R("F"), "0.5A", X(110), Y(48), {"1": "+5V", "2": "+5V_SLOT"})
     part(s, k, "c47u", R("C"), "47u", X(117), Y(48), {"1": "+5V_SLOT", "2": "GND"})

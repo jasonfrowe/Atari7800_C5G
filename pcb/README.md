@@ -45,7 +45,7 @@ carries its footprint (through-hole) and MPN.
 ```sh
 cd pcb/gen
 K=/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli
-for b in controls cart console; do
+for b in controls cart; do      # console: see below
   python3 $b.py ../$b/$b.kicad_sch                         # write the schematic
   $K sch erc --severity-all -o ../$b/erc.rpt ../$b/$b.kicad_sch
   $K sch export netlist -o /tmp/$b.net ../$b/$b.kicad_sch
@@ -54,7 +54,14 @@ for b in controls cart console; do
 done
 ```
 
-Project footprints (the 2600+ slide switch) are in `pcb/lib/C5G.pretty`; pcb/console's
+**The console schematic is edited by hand** (since 2026-12-12): its labels are laid
+out in KiCad and changes to it are made as edits to that file, never by
+regenerating it. `python3 console.py <path>` still writes a reference copy
+elsewhere (it refuses to write over pcb/console/console.kicad_sch), useful for
+`netcheck.py` against the hand-edited one.
+
+Project symbols (the cartridge slot with Atari pin numbers) are in `pcb/lib/C5G.kicad_sym`,
+project footprints (the 2600+ slide switch, slot, DE-9) are in `pcb/lib/C5G.pretty`; pcb/console's
 `fp-lib-table` points at it. Uses the symbol libraries installed with KiCad 9/10 (`KICAD_SYMBOL_DIR`
 overrides the path).
 

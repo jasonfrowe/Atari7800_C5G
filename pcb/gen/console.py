@@ -62,5 +62,10 @@ def build(path):
     return s
 
 if __name__ == "__main__":
-    s = build(sys.argv[1] if len(sys.argv) > 1 else "../console/console.kicad_sch")
+    # pcb/console/console.kicad_sch is edited by hand in KiCad since 2026-12-12 (labels laid out,
+    # changes made as edits): this writes a reference copy, not over it.
+    out = sys.argv[1] if len(sys.argv) > 1 else "../console/generated/console.kicad_sch"
+    if os.path.abspath(out) == os.path.abspath(os.path.join(os.path.dirname(__file__), "../console/console.kicad_sch")):
+        sys.exit("refusing to overwrite the hand-edited console schematic; give another path")
+    s = build(out)
     print(f"{len(s.parts)} part units, {len(s.nets)} nets")

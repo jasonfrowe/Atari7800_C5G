@@ -47,7 +47,9 @@ def sval(x): return x[1] if isinstance(x, tuple) else x
 _cache = {}
 def library(name):
     if name not in _cache:
-        tree = parse(open(os.path.join(LIBDIR, name + ".kicad_sym")).read())
+        here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib", name + ".kicad_sym")
+        path = here if os.path.exists(here) else os.path.join(LIBDIR, name + ".kicad_sym")   # project libraries first (C5G)
+        tree = parse(open(path).read())
         _cache[name] = {sval(e[1]): e for e in tree if isinstance(e, list) and e[0] == "symbol"}
     return _cache[name]
 
