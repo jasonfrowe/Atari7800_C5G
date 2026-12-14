@@ -7,8 +7,10 @@ marked; the photos are not in the repository). The photos were straightened
 to the board's outline (202 x 57 mm) and every mark converted to
 millimetres; the two photos agree to about 1 mm (both re-straightened 2026-12-12 from
 straight-line fits to the board edges). Positions from a photo are
-good to about +-0.5-1 mm: caliper anything that must meet the case (slot,
-DE-9 shells, switch knobs, holes) before the layout is final.
+good to about +-0.5-1 mm. The positions below are now the console board's
+layout as checked on a 1:1 paper print laid on the 2600+ board
+(2026-12-13): the slot, one slide switch and the notches were moved to fit
+the print; the photo estimates they replaced are noted where they differ.
 
 ## Coordinates
 
@@ -21,22 +23,33 @@ part centres (the centre of the pin field).
 
 * 201-202 mm x 57 mm (calipers). The cartridge pins (exactly 2.54 mm, checked
   against the TE connector) put it at 202.6 mm; 202 is used.
-* Notches: one in each short edge, y 20.2-29.0, 7.0 deep (the same both
-  sides); two in the front edge, x 44.0-56.3 and 146.8-159.3, ~6.4 deep.
-  pcb/console/import/console_outline_first_cut.dxf has this outline.
+* Notches (from the paper fit; the two ends are not mirror images):
+  * left edge: y 19.3-29.0, 7.0 deep;
+  * right edge: y 20.2-29.4, 7.0 deep;
+  * front edge: x 43.25-56.3 and 146.2-159.5, 6.4 deep (y 50.6-57.0).
+
+  pcb/console/import/console_outline_first_cut.dxf has the first, photo-only
+  outline (side notches y 20.2-29.0, front notches x 44.0-56.3 and
+  146.8-159.3); the board file has the fitted one.
 
 ## Parts that meet the case
 
-| Part | x (mm) | y (mm) | |
-|---|---|---|---|
-| Cartridge connector (2 x 18, 2.54 mm pitch, rows 5.08 mm: the same as the TE 2-5530843-7) | 101.0 | 46.4 | 36 pins |
-| DE-9, left (player 1) | 40.4 | 19.0 | 9 pins |
-| DE-9, right (player 2) | 161.8 | 19.0 | 9 pins |
-| Difficulty switch, player 1 | 73.7 | 3.2 | slide switch |
-| Difficulty switch, player 2 | 128.9 | 3.2 | slide switch |
-| Aspect switch | 195.2 | 3.4 | slide switch |
-| FPC connector, 8 contacts: power + colour (from the case's top switches) | 19.3 | 26.5 | |
-| FPC connector, 6 contacts: select + reset | 182.2 | 26.9 | |
+Footprint origins on the console board (x, y in mm):
+
+| Part | Ref | x | y | |
+|---|---|---|---|---|
+| Cartridge connector (2 x 18, 2.54 mm pitch, rows 5.08 mm: the same as the TE 2-5530843-7) | J9 | 100.91 | 46.36 | centre of the pin field; 36 pins |
+| DE-9, left (player 1) | J2 | 40.34 | 19.08 | centre of the pin field |
+| DE-9, right (player 2) | J3 | 161.84 | 18.92 | centre of the pin field |
+| Difficulty switch, player 1 | SW1 | 74.0 | 2.5 | centre pin of the row nearest the edge |
+| Difficulty switch, player 2 | SW2 | 128.8 | 2.4 | as SW1 |
+| Aspect switch | SW3 | 195.0 | 2.5 | as SW1 |
+| FPC connector, 8 contacts: power + colour (from the case's top switches) | J4 | 19.0 | 25.11 | Molex 200528 footprint origin |
+| FPC connector, 6 contacts: select + reset | J5 | 182.5 | 25.41 | as J4 |
+
+The switches are not symmetric about the board's centre (SW1 is 27.0 mm
+left of x = 101, SW2 27.8 mm right of it); the paper fit confirmed SW2's
+photo position (128.9).
 
 * Cartridge pin order, seen from the top of the board with the back edge
   up: pin 1 at the top right; the back row runs 1-16 right to left, the
@@ -52,7 +65,7 @@ part centres (the centre of the pin field).
   2.0 mm apart, the near row ~2 mm from the edge, a mounting tab at each end
   11.0 mm apart. Footprint pcb/lib/C5G.pretty/SW_Slide_DPDT_2600plus (1.0 mm
   holes, 0.9 x 1.9 mm tab slots, so +-0.2 mm of photo error still fits);
-  test-fit a 1:1 print of it before ordering boards. The aspect switch is the
+  checked on the 1:1 paper print. The aspect switch is the
   2600+'s own 4:3/16:9 switch; on our console it can drive the same thing
   (SW6 on the C5G today) -- one more input for the controls chain (M4).
 * FPC connectors: 1.0 mm pitch flat flex cables with a locking lever, to
@@ -85,29 +98,33 @@ part centres (the centre of the pin field).
 
 ## Holes
 
-| x (mm) | y (mm) | Diameter | |
+Non-plated, footprints from the stock MountingHole library with "Not in
+schematic" set:
+
+| x (mm) | y (mm) | Footprint | |
 |---|---|---|---|
-| 35.5 | 25.0 | ~4 mm | large (8 in all, around the DE-9s; ~4 mm from the front photo) |
-| 46.4 | 35.0 | ~4 mm | |
-| 53.4 | 27.8 | ~4 mm | |
-| 67.1 | 27.7 | ~4 mm | |
-| 135.2 | 27.7 | ~4 mm | |
-| 148.8 | 27.8 | ~4 mm | |
-| 155.9 | 34.9 | ~4 mm | |
-| 167.0 | 24.9 | ~4 mm | |
-| 24.7 | 39.2 | ? | inside a silkscreen ring |
-| 188.1 | 39.2 | ? | inside a silkscreen ring |
-| 24.7 | 43.0 | ? | small |
-| 52.9 | 44.3 | 2.2-2.4 mm | screw, ~2 mm thread (M2 clearance) |
-| 149.6 | 44.4 | 2.2-2.4 mm | screw, ~2 mm thread (M2 clearance) |
-| 188.3 | 43.0 | ? | small |
+| 35.5 | 25.0 | MountingHole_4mm | large (8 in all, around the DE-9s) |
+| 46.4 | 35.0 | MountingHole_4mm | |
+| 53.4 | 27.8 | MountingHole_4mm | |
+| 67.1 | 27.7 | MountingHole_4mm | |
+| 135.2 | 27.7 | MountingHole_4mm | |
+| 148.8 | 27.8 | MountingHole_4mm | |
+| 155.9 | 34.9 | MountingHole_4mm | |
+| 167.0 | 24.9 | MountingHole_4mm | |
+| 24.7 | 39.2 | MountingHole_2.5mm | inside a silkscreen ring on the 2600+ board |
+| 188.1 | 39.2 | MountingHole_2.5mm | inside a silkscreen ring on the 2600+ board |
+| 52.9 | 44.3 | MountingHole_2.5mm | screw, ~2 mm thread (M2) |
+| 149.6 | 44.4 | MountingHole_2.5mm | screw, ~2 mm thread (M2) |
+
+The 4 mm holes at (35.5, 25.0) and (167.0, 24.9) overlap the DE-9
+footprints' courtyards, as they do on the 2600+ board; the DRC reports are
+excluded with a comment. Two small holes the 2600+ board has at (24.7, 43.0)
+and (188.3, 43.0) are not needed and are left out.
 
 ## Still to measure
 
-* FPC connectors: the contact side (top or bottom contacts) of the 2600+
-  board's own connectors, so ours take the cables the same way up.
-* The hole diameters still marked "?".
-* Test-fit the slide switch on a 1:1 print of its footprint.
+* The DE-9 locating pegs (if any) and row spacing, for the final DE-9
+  footprint.
 * FFC connectors: bottom contact, as on the 2600+ board (the blue stiffener
   faces away from the PCB), so the Molex 200528 matches. Orientation: the
   2600+ main board's silkscreen has SEL under the left end of the 6-way
