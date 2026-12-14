@@ -105,18 +105,19 @@ Cables (`cable (console)`):
 | female/male jumpers, 20 x 6 in | Adafruit 1954 | 485-1954 | J8 to the C5G's Arduino analog header; J10 to the audio plug |
 | 3.5 mm stereo plug, screw terminals | Adafruit 2790 | 485-2790 | J10 to the C5G's LINE IN |
 
-### How the cartridge lines are buffered
+### How the cartridge lines are buffered (console board references)
 
-| Buffer | In (3.3 V, FPGA) | Out |
+| Buffer | In (3.3 V, FPGA), channels 1-8 | Out |
 |---|---|---|
-| U1 74AHCT541 (5 V) | A0-A7 | cart A0-A7, 5 V |
-| U2 74AHCT541 (5 V) | A8-A15 | cart A8-A15, 5 V |
-| U3 74AHCT541 (5 V) | R/W, HALT, PHI2, DATA_OE_n | cart R/W (pin 1), HALT (pin 2), CLK2 (pin 32); the 74LVC245A's DIR (the 5 V R/W: high = read, cart to FPGA) and /OE; 4 channels spare |
-| U4 74LVC245A (3.3 V) | D0-D7 both ways | A side to the cart, B side to the FPGA |
-| U5 74LV125A (3.3 V) | IRQ from the cart (4.7k to 5 V) | to the FPGA |
+| U4 74AHCT541 (5 V) | A9, A11, A3, A10, A2, A12, A1, A0 | cart address lines, 5 V |
+| U5 74AHCT541 (5 V) | A15, A7, A6, A5, A14, A13, A4, A8 | cart address lines, 5 V |
+| U6 74AHCT541 (5 V) | R/W, HALT, PHI2, DATA_OE_n | cart R/W (pin 1), HALT (pin 2), CLK2 (pin 32), through 33 ohm; the 74LVC245A's DIR (the 5 V R/W: high = read, cart to FPGA) and /OE; 4 channels spare (inputs grounded) |
+| U7 74LVC245A (3.3 V) | D2, D1, D3, D0, D4, D7, D6, D5 both ways | A side to the cart, B side to the FPGA |
+| U8 74LV125A (3.3 V) | IRQ from the cart (4.7k to 5 V) | to the FPGA |
 
+The JP9 pin of each signal is in DECISIONS.md D19 (D28).
 The three AHCT541s' /OE come straight from SLOT_OE_n (JP9 pin 21, 10k
-pull-up to 3.3 V so they stay off while the FPGA configures). While U3 is
+pull-up to 3.3 V so they stay off while the FPGA configures). While U6 is
 off, a 10k pull-up to 5 V on its data-OE output keeps the 74LVC245A off too.
 The slot is
 always powered (through the polyfuse): change cartridges with the console

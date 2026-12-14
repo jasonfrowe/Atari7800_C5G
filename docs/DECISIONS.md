@@ -124,30 +124,54 @@ Score Cart yet. Back to the menu: KEY4 (CPU_RESET_n).
 ribbon with three IDC sockets (C5G, controls board, cartridge board). S1
 and S2 on the back of the C5G must be OFF.
 
-| JP9 pin | GPIO | Signal | Board | Dir |
-|---|---|---|---|---|
-| 1 | 0 | IRQ (cart, via 74LVC1G17) | cart | in (clock-input pin) |
-| 2 | 1 | SR_CLK | controls | out |
-| 3 | 2 | SR_DATA | controls | in (clock-input pin) |
-| 4 | 3 | SR_LOAD_n | controls | out |
-| 5 | 4 | TWOBTN_A_n | controls | out |
-| 6 | 5 | TWOBTN_B_n | controls | out |
-| 7-10 | 6-9 | D0-D3 | cart | both (74LVC8T245) |
-| 11 | | +5 V | cart | |
-| 12 | | GND | both | |
-| 13-16 | 10-13 | D4-D7 | cart | both |
-| 17 | 14 | R/W | cart | out (also the transceiver's DIR, at 5 V) |
-| 18 | 15 | HALT | cart | out |
-| 19 | 16 | PHI2 (CLK2) | cart | out (PLL clock-output pin) |
-| 20 | 17 | DATA_OE_n | cart | out (through an AHCT541 channel) |
-| 21 | 18 | SLOT_OE_n | cart | out (the AHCT541s' /OE; 10k pull-up: off while the FPGA configures) |
-| 22-28 | 19-25 | A0-A6 | cart | out |
-| 29 | | +3.3 V | controls | |
-| 30 | | GND | both | |
-| 31-39 | 26-34 | A7-A15 | cart | out |
-| 40 | 35 | spare | | |
+| JP9 pin | GPIO | FPGA pin | Signal | Board | Dir |
+|---|---|---|---|---|---|
+| 1 | 0 | T21 | IRQ | cart | in (clock-input pin; via the 74LV125A) |
+| 2 | 1 | D26 | SR_CLK | controls | out |
+| 3 | 2 | K25 | SR_DATA | controls | in (clock-input pin) |
+| 4 | 3 | E26 | SR_LOAD_n | controls | out |
+| 5 | 4 | K26 | TWOBTN_A_n | controls | out |
+| 6 | 5 | M26 | TWOBTN_B_n | controls | out |
+| 7 | 6 | M21 | A15 | cart | out |
+| 8 | 7 | P20 | A7 | cart | out |
+| 9 | 8 | T22 | A6 | cart | out |
+| 10 | 9 | T19 | A5 | cart | out |
+| 11 |  |  | +5 V | cart |  |
+| 12 |  |  | GND | both |  |
+| 13 | 10 | U19 | A14 | cart | out |
+| 14 | 11 | U22 | A13 | cart | out |
+| 15 | 12 | P8 | A4 | cart | out |
+| 16 | 13 | R8 | A8 | cart | out |
+| 17 | 14 | R9 | R/W | cart | out (also the transceiver's DIR, at 5 V) |
+| 18 | 15 | R10 | HALT | cart | out |
+| 19 | 16 | F26 | PHI2 (CLK2) | cart | out (PLL clock-output pin) |
+| 20 | 17 | Y9 | DATA_OE_n | cart | out (through an AHCT541 channel) |
+| 21 | 18 | G26 | SLOT_OE_n | cart | out (the AHCT541s' /OE; 10k pull-up: off while the FPGA configures) |
+| 22 | 19 | Y8 | A9 | cart | out |
+| 23 | 20 | AA7 | A11 | cart | out |
+| 24 | 21 | AA6 | A3 | cart | out |
+| 25 | 22 | AD7 | A10 | cart | out |
+| 26 | 23 | AD6 | A2 | cart | out |
+| 27 | 24 | U20 | A12 | cart | out |
+| 28 | 25 | V22 | A1 | cart | out |
+| 29 |  |  | +3.3 V | controls |  |
+| 30 |  |  | GND | both |  |
+| 31 | 26 | V20 | D5 | cart | both |
+| 32 | 27 | W21 | A0 | cart | out |
+| 33 | 28 | W20 | D7 | cart | both |
+| 34 | 29 | Y24 | D6 | cart | both |
+| 35 | 30 | Y23 | D0 | cart | both |
+| 36 | 31 | AA23 | D4 | cart | both |
+| 37 | 32 | AA22 | D1 | cart | both |
+| 38 | 33 | AC24 | D3 | cart | both |
+| 39 | 34 | AC23 | D2 | cart | both |
+| 40 | 35 | AC22 | spare |  |  |
 
-The controls use 5 pins, the cartridge 30; 1 spare. The cartridge
+The controls use 5 pins, the cartridge 30; 1 spare.
+The address and data order is the hand-routed console board's (D28); the
+through-hole cartridge board's generator uses the same map
+(pcb/gen/circuits.py JP9_CART), so one ribbon and one FPGA build serve every
+board. FPGA pins from docs/C5G_BOARD.md (Terasic's C5G_Default.qsf). The cartridge
 transceiver's DIR is the buffered 5 V R/W, so it costs no pin.
 Through-hole parts (2026-12-11): the data transceiver is a 74LVC245A at
 3.3 V (5 V-tolerant inputs) instead of the 74LVC8T245, which has no DIP;
@@ -246,3 +270,17 @@ aspect switch at the back edge (the 2600+'s own slide switches, moved over).
 * No menu button on the case: holding RESET for about 2 s returns to the
   menu; a short press is the game's RESET. The MENU input of the chain stays
   pulled up on this board (the through-hole controls board keeps its button).
+
+## 2026-12-13 (console board layout)
+
+**D28. The JP9 address/data order follows the routed console board.** The
+user swapped address and data lines between JP9 pins and buffer channels to
+route the console board (U4, U5, U7 and J1). D19's table is now that order;
+the through-hole cartridge generator takes the same map, so the ribbon and
+the FPGA build are the same for every board. Checked against the console
+schematic's netlist: each JP9 pin reaches the slot pin of its signal
+through the matching buffer channel (74AHCT541 A(n) to Y(n), 74LVC245A A(n)
+to B(n)); pins 1 and 3 (input only) still carry IRQ and SR_DATA; PHI2 is
+still on the PLL clock output (pin 19); power and ground unchanged. The
+FPGA's pin assignments for the cartridge bus (M5) and the controls (M4) are
+taken from D19's FPGA pin column.

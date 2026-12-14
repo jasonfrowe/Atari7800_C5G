@@ -75,7 +75,7 @@ regenerating or pulling.
 - KiCad ERC: cartridge board 0 errors and 0 warnings. Controls board 0 errors and 2 warnings:
   `lib_symbol_mismatch` on the 2N3906, because the generator copies the symbol
   with its `extends` resolved. This is cosmetic.
-- `netcheck.py`: controls board 59/59 nets and cartridge board 69/69 nets match the intended connections.
+- `netcheck.py`: controls board 63/63 nets and cartridge board 69/69 nets match the intended connections (2026-12-13, after the JP9 order of D28).
 - kicad-happy `analyze_schematic.py`: no real problems found.
   - VM-001 (5 V to 3.3 V on RW5 and DOE5_N): 74AHCT541 outputs drive the 74LVC245A's
     DIR and OE. The LVC245A inputs tolerate 5.5 V, so this is intended.

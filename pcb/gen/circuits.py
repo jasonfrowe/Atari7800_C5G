@@ -93,11 +93,12 @@ def header(s, ref, value, x, y, nets, rows, fields, fp):
 # JP9 pins (DECISIONS.md D19)
 JP9_CONTROLS = {"2": "SR_CLK", "3": "SR_DATA", "4": "SR_LOAD_N", "5": "TWOBTN_A_N", "6": "TWOBTN_B_N",
                 "12": "GND", "30": "GND", "29": "+3V3"}
-JP9_CART = {"1": "IRQ", "7": "D0", "8": "D1", "9": "D2", "10": "D3", "11": "+5V", "12": "GND",
-            "13": "D4", "14": "D5", "15": "D6", "16": "D7", "17": "RW", "18": "HALT", "19": "PHI2",
+JP9_CART = {"1": "IRQ", "11": "+5V", "12": "GND", "17": "RW", "18": "HALT", "19": "PHI2",
             "20": "DATA_OE_N", "21": "SLOT_OE_N", "29": "+3V3", "30": "GND"}
-JP9_CART.update({str(22 + i): f"A{i}" for i in range(7)})
-JP9_CART.update({str(31 + i): f"A{7 + i}" for i in range(9)})
+# the address/data order of the hand-routed console board (2026-12-13), shared by every board on the ribbon
+JP9_CART.update({"7": "A15", "8": "A7", "9": "A6", "10": "A5", "13": "A14", "14": "A13", "15": "A4", "16": "A8",
+                 "22": "A9", "23": "A11", "24": "A3", "25": "A10", "26": "A2", "27": "A12", "28": "A1",
+                 "31": "D5", "32": "A0", "33": "D7", "34": "D6", "35": "D0", "36": "D4", "37": "D1", "38": "D3", "39": "D2"})
 
 def jp9(*maps):
     nets = {str(n): None for n in range(1, 41)}
