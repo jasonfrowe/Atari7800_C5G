@@ -1,11 +1,11 @@
 """docs/bom_mouser.csv: the two generated bench schematics, and the console board
 from its hand-edited schematic (pcb/console/console.kicad_sch, read through KiCad's
-netlist export, so the list follows the file as edited), plus the ribbon cables.
+netlist export, so the list follows the file as edited), plus the cables.
 Console parts without an MPN on a C5G: footprint are moved over from the 2600+ board."""
 import csv, sys, tempfile, os, subprocess
 import xml.etree.ElementTree as ET
 import controls, cart
-from parts import CABLE, MOUSER
+from parts import CABLE, CONSOLE_CABLE, MOUSER
 rows = {}
 tmp = tempfile.mkdtemp()
 CLI = os.environ.get("KICAD_CLI", "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli")
@@ -46,6 +46,6 @@ for (board, pn), r in rows.items():
                   value, f.get("Manufacturer", ""), pn, f.get("Mouser", "")])
 for qty, man, pn, desc in CABLE:
     out.writerow(["cable (TH boards)", qty, "", desc, man, pn, MOUSER[pn]])
-out.writerow(["cable (console)", 2, "", "2x20 IDC socket: C5G JP9 and the console board", "Amphenol FCI", "71600-040LF", MOUSER["71600-040LF"]])
-out.writerow(["cable (console)", 1, "", "40-wire rainbow ribbon, 1.27 mm, per foot", "3M", "3302/40-CUT-LENGTH", MOUSER["3302/40-CUT-LENGTH"]])
-print("rows", len(rows) + len(CABLE), "| no Mouser number:", missing)
+for qty, man, pn, desc in CONSOLE_CABLE:
+    out.writerow(["cable (console)", qty, "", desc, man, pn, MOUSER[pn]])
+print("rows", len(rows) + len(CABLE) + len(CONSOLE_CABLE), "| no Mouser number:", missing)

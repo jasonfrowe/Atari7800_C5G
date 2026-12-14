@@ -71,9 +71,10 @@ one end and keep the cable short.
 
 This board has the same circuits as the two through-hole boards, on one SMD board for the 2600+
 case. The packages are what the AstroCart was hand-soldered with: SOIC (1.27 mm), 0805 with
-hand-solder pads (1206/1210/2010 for a few), SOT-23. All parts were in stock at Mouser on
-2026-12-12, about **CAD 36** with the ribbon (the PCB itself not included). The full list with
-references is in `bom_mouser.csv` (Board = console).
+hand-solder pads (1206/1210/2010 for a few), SOT-23. Checked against the hand-edited schematic
+and the board layout on 2026-12-13: all in stock at Mouser, about **CAD 30** for the board's parts
+with the ribbon, **CAD 48** with the other cables (the PCB itself not included). The full list
+with references is in `bom_mouser.csv` (Board = console and cable (console)).
 
 | Part | Manufacturer number | Mouser # | Note |
 |---|---|---|---|
@@ -82,15 +83,27 @@ references is in `bom_mouser.csv` (Board = console).
 | 74LVC245A, SOIC-20W | Nexperia 74LVC245AD,118 | 771-74LVC245AD-T | TI's is out of stock |
 | 74LV125A, SOIC-14 | TI SN74LV125ADR | 595-SN74LV125ADR | |
 | MMBT3906, SOT-23 x2 | onsemi MMBT3906LT1G | 863-MMBT3906LT1G | pin 1 B, 2 E, 3 C (the KiCad MMBT3906 symbol) |
-| 0805 resistors: 1k x22, 10k x30, 470k x4, 100 x2, 33 x3, 4.7k | Yageo RC0805JR-07... | 603-RC0805JR-07... | individual pull-ups instead of networks |
+| DMP3099L, SOT-23 | Diodes DMP3099L-7 | 621-DMP3099L-7 | switches the 12 V (D27) |
+| 0805 resistors: 1k x22, 10k x30, 470k x4, 100k x2, 100 x2, 33 x3, 4.7k | Yageo RC0805JR-07... | 603-RC0805JR-07... | individual pull-ups instead of networks |
 | 47 ohm 2010 (0.75 W) x2 | Yageo RC2010JK-0747RL | 603-RC2010JK-0747RL | pin 6 drive |
 | 100 nF 0805 x12, 10 uF 1206 x2, 47 uF 1210 | Samsung CL21B104KBCNNNC, CL31A106KAHNNNE, CL32A476KOJNNNE | 187-... | all ceramic |
 | PTC fuse 0.5 A, 1812 | Littelfuse 1812L050PR | 576-1812L050PR | slot +5 V |
-| DE-9 male, right angle x2 | Amphenol L717SDE09P1ACH | 523-L717SDE09P1ACH | footprint and position to be set from the 2600+ case |
-| slot | TE/AMP 2-5530843-7 | on hand | |
-| 2x20 box header; 1x8 (switches), 1x5 (paddles) headers | Würth 61204021621, 61300811121, 61300511121 | 710-... | |
-| 3.5 mm jack | CUI SJ1-3533NG | 490-SJ1-3533NG | cart audio to LINE IN |
-| ribbon: 2 IDC sockets + 1 ft | Amphenol 71600-040LF, 3M 3302/40 | 649-71600-040LF, 517-3302/40FT | |
+| FFC connectors, 1.0 mm, 8- and 6-way | Molex 2005280080, 2005280060 | 538-200528-0080, 538-200528-0060 | the case's POWER/COLOUR and SELECT/RESET boards |
+| JST XH 2-pin x2 | JST B2B-XH-A(LF)(SN) | 306-B2BXHALFSNP | 12 V in and out |
+| 2x20 box header; 1x5 (paddles), 1x3 (audio) headers | Würth 61204021621, 61300511121, 61300311121 | 710-... | |
+| DE-9 x2, slide switches x3 | -- | reused | moved over from the 2600+ board |
+| slot | -- | on hand | from the 2600+ board, or the spare |
+
+Cables (`cable (console)`):
+
+| Part | Manufacturer number | Mouser # | Note |
+|---|---|---|---|
+| ribbon: 2 IDC sockets + 1 ft | Amphenol 71600-040LF, 3M 3302/40 | 649-71600-040LF, 517-3302/40FT | C5G JP9 to J1 |
+| JST XH housing x2, crimp contacts x6 | JST XHP-2, SXH-001T-P0.6 | 306-XHP-2, 306-SXH-001T-P0.6 | J6/J7 leads, AWG 22-28; needs an XH crimp tool |
+| panel DC jack, 5.5 x 2.1 mm | Switchcraft 721A | 502-721A | 12 V in on the case, wired to J6 |
+| DC plug, 5.5 x 2.1 mm | Same Sky PP3-002A | 490-PP3-002A | the J7 lead to the C5G |
+| female/male jumpers, 20 x 6 in | Adafruit 1954 | 485-1954 | J8 to the C5G's Arduino analog header; J10 to the audio plug |
+| 3.5 mm stereo plug, screw terminals | Adafruit 2790 | 485-2790 | J10 to the C5G's LINE IN |
 
 ### How the cartridge lines are buffered
 

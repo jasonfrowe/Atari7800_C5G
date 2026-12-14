@@ -55,3 +55,9 @@ cable (TH boards),3,,"2x20 IDC socket, 2.54 mm: C5G JP9, controls, cartridge (on
 cable (TH boards),2,,"40-wire rainbow ribbon, 1.27 mm, per foot",3M,3302/40-CUT-LENGTH,517-3302/40FT
 cable (console),2,,2x20 IDC socket: C5G JP9 and the console board,Amphenol FCI,71600-040LF,649-71600-040LF
 cable (console),1,,"40-wire rainbow ribbon, 1.27 mm, per foot",3M,3302/40-CUT-LENGTH,517-3302/40FT
+cable (console),2,,JST XH 2-way housing: the J6 and J7 12 V leads,JST,XHP-2,306-XHP-2
+cable (console),6,,"JST XH crimp contacts, AWG 22-28 (4 used + 2 spare)",JST,SXH-001T-P0.6,306-SXH-001T-P0.6
+cable (console),1,,"panel DC jack, 5.5 x 2.1 mm, solder lugs, nut: 12 V in on the case, to J6",Switchcraft,721A,502-721A
+cable (console),1,,"DC plug, 5.5 x 2.1 mm, solder: J7 lead to the C5G's 12 V jack",Same Sky,PP3-002A,490-PP3-002A
+cable (console),1,,"female/male jumper wires, 20 x 6 in: J8 to the C5G's Arduino Analog_In0-3 + GND, J10 to the audio plug",Adafruit,1954,485-1954
+cable (console),1,,"3.5 mm stereo plug with screw terminals: J10 (tip L, ring R, sleeve GND) to the C5G's LINE IN",Adafruit,2790,485-2790

@@ -53,6 +53,12 @@ MOUSER = {
     "CL32A476KOJNNNE": "187-CL32A476KOJNNNE",
     "1812L050PR": "576-1812L050PR",
     "L717SDE09P1ACH": "523-L717SDE09P1ACH",
+    "XHP-2": "306-XHP-2",
+    "SXH-001T-P0.6": "306-SXH-001T-P0.6",
+    "721A": "502-721A",
+    "PP3-002A": "490-PP3-002A",
+    "1954": "485-1954",
+    "2790": "485-2790",
 }
 
 def mpn(man, pn, mouser=""):
@@ -65,4 +71,16 @@ def mpn(man, pn, mouser=""):
 CABLE = [
     (3, "Amphenol FCI", "71600-040LF", "2x20 IDC socket, 2.54 mm: C5G JP9, controls, cartridge (one cable)"),
     (2, "3M", "3302/40-CUT-LENGTH", "40-wire rainbow ribbon, 1.27 mm, per foot"),
+]
+
+# the console board's cables: the ribbon to the C5G, the 12 V leads, paddles and cart audio
+CONSOLE_CABLE = [
+    (2, "Amphenol FCI", "71600-040LF", "2x20 IDC socket: C5G JP9 and the console board"),
+    (1, "3M", "3302/40-CUT-LENGTH", "40-wire rainbow ribbon, 1.27 mm, per foot"),
+    (2, "JST", "XHP-2", "JST XH 2-way housing: the J6 and J7 12 V leads"),
+    (6, "JST", "SXH-001T-P0.6", "JST XH crimp contacts, AWG 22-28 (4 used + 2 spare)"),
+    (1, "Switchcraft", "721A", "panel DC jack, 5.5 x 2.1 mm, solder lugs, nut: 12 V in on the case, to J6"),
+    (1, "Same Sky", "PP3-002A", "DC plug, 5.5 x 2.1 mm, solder: J7 lead to the C5G's 12 V jack"),
+    (1, "Adafruit", "1954", "female/male jumper wires, 20 x 6 in: J8 to the C5G's Arduino Analog_In0-3 + GND, J10 to the audio plug"),
+    (1, "Adafruit", "2790", "3.5 mm stereo plug with screw terminals: J10 (tip L, ring R, sleeve GND) to the C5G's LINE IN"),
 ]
