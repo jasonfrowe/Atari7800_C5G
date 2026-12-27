@@ -72,7 +72,8 @@ one end and keep the cable short.
 This board has the same circuits as the two through-hole boards, on one SMD board for the 2600+
 case. The packages are what the AstroCart was hand-soldered with: SOIC (1.27 mm), 0805 with
 hand-solder pads (1206/1210/2010 for a few), SOT-23. Checked against the hand-edited schematic
-and the board layout on 2026-12-13: all in stock at Mouser, about **CAD 30** for the board's parts
+and the board layout on 2026-12-13 (the first order) and again on 2026-12-27 (the second revision:
+J4/J5 turned, bigger holes, the logo LED): all in stock at Mouser, about **CAD 30** for the board's parts
 with the ribbon, **CAD 48** with the other cables (the PCB itself not included). The full list
 with references is in `bom_mouser.csv` (Board = console and cable (console)).
 
@@ -84,12 +85,13 @@ with references is in `bom_mouser.csv` (Board = console and cable (console)).
 | 74LV125A, SOIC-14 | TI SN74LV125ADR | 595-SN74LV125ADR | |
 | MMBT3906, SOT-23 x2 | onsemi MMBT3906LT1G | 863-MMBT3906LT1G | pin 1 B, 2 E, 3 C (the KiCad MMBT3906 symbol) |
 | DMP3099L, SOT-23 | Diodes DMP3099L-7 | 621-DMP3099L-7 | switches the 12 V (D27) |
-| 0805 resistors: 1k x22, 10k x30, 470k x4, 100k x2, 100 x2, 33 x3, 4.7k | Yageo RC0805JR-07... | 603-RC0805JR-07... | individual pull-ups instead of networks |
+| 0805 resistors: 1k x22, 10k x30, 470k x4, 100k x2, 100 x2, 33 x3, 4.7k, 330 | Yageo RC0805JR-07... | 603-RC0805JR-07... | individual pull-ups instead of networks |
 | 47 ohm 2010 (0.75 W) x2 | Yageo RC2010JK-0747RL | 603-RC2010JK-0747RL | pin 6 drive |
 | 100 nF 0805 x12, 10 uF 1206 x2, 47 uF 1210 | Samsung CL21B104KBCNNNC, CL31A106KAHNNNE, CL32A476KOJNNNE | 187-... | all ceramic |
 | PTC fuse 0.5 A, 1812 | Littelfuse 1812L050PR | 576-1812L050PR | slot +5 V |
 | FFC connectors, 1.0 mm, 8- and 6-way | Molex 2005280080, 2005280060 | 538-200528-0080, 538-200528-0060 | the case's POWER/COLOUR and SELECT/RESET boards |
 | JST XH 2-pin x2 | JST B2B-XH-A(LF)(SN) | 306-B2BXHALFSNP | 12 V in and out |
+| JST PH 2-pin, side entry | JST S2B-PH-K-S(LF)(SN) | 306-S2BPHKSLFSNPP | J11, the case's logo LED (its own lead plugs in); 330 ohm from +5 V (R67), about 9 mA |
 | 2x20 box header; 1x5 (paddles), 1x3 (audio) headers | Würth 61204021621, 61300511121, 61300311121 | 710-... | |
 | DE-9 x2, slide switches x3 | -- | reused | moved over from the 2600+ board |
 | slot | -- | on hand | from the 2600+ board, or the spare |
